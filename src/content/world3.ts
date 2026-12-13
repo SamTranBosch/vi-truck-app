@@ -11,11 +11,11 @@ const storyKids: Story = {
   id: 'de-con-nghe-loi-me',
   title: 'Dê con nghe lời mẹ',
   scenes: [
-    { emoji: '🐐🧺', text: 'Dê mẹ đi chợ. Trước khi đi, dê mẹ dặn đàn dê con: Không được mở cửa cho người lạ.' },
-    { emoji: '🐺🚪', text: 'Dê mẹ vừa đi khỏi, chó sói đến gõ cửa. Giọng sói nghe rất khàn.' },
-    { emoji: '🐐🙅', text: 'Đàn dê con nhận ra đó không phải tiếng mẹ. Cả đàn không ai mở cửa.' },
-    { emoji: '🐺💨', text: 'Thấy đàn dê con không mở cửa, sói đành bỏ đi.' },
-    { emoji: '🐐🥕', text: 'Dê mẹ về nhà, khen đàn dê con ngoan, biết nghe lời mẹ.' },
+    { emoji: '🐐🧺', text: 'Dê má đi chợ. Trước khi đi, dê má dặn đàn dê con: Hổng được mở cửa cho người lạ.' },
+    { emoji: '🐺🚪', text: 'Dê má vừa đi khỏi, chó sói tới gõ cửa. Giọng sói nghe khàn khàn.' },
+    { emoji: '🐐🙅', text: 'Đàn dê con nhận ra đó hổng phải tiếng má. Cả đàn hổng ai mở cửa.' },
+    { emoji: '🐺💨', text: 'Thấy đàn dê con hổng mở cửa, sói đành bỏ đi.' },
+    { emoji: '🐐🥕', text: 'Dê má về tới nhà, khen đàn dê con ngoan, biết nghe lời má.' },
   ],
 };
 
@@ -23,12 +23,12 @@ const storyRabbit: Story = {
   id: 'chu-tho-thong-minh',
   title: 'Chú thỏ thông minh',
   scenes: [
-    { emoji: '🐇🌸', text: 'Thỏ con ra bờ sông hái hoa.' },
+    { emoji: '🐇🌸', text: 'Thỏ con ra bờ sông hái bông.' },
     { emoji: '🐊💧', text: 'Thỏ xuống mép nước uống. Bỗng cá sấu ngoi lên.' },
     { emoji: '🐊😡', text: 'Cá sấu gầm lên để dọa thỏ, rồi định nuốt chửng thỏ.' },
-    { emoji: '🐇💡', text: 'Thỏ nghĩ ra một mẹo. Thỏ nói: Anh há miệng thật to, tôi sẽ chui vào cho dễ nuốt.' },
+    { emoji: '🐇💡', text: 'Thỏ nghĩ ra một mẹo. Thỏ nói: Anh há miệng thật to, tôi sẽ chui vô cho dễ nuốt.' },
     { emoji: '🐊😮', text: 'Cá sấu nghe lời thỏ, há miệng thật to.' },
-    { emoji: '🐇🏃', text: 'Thỏ nhảy vọt ra ngoài, chạy vào rừng tre thoát thân.' },
+    { emoji: '🐇🏃', text: 'Thỏ nhảy vọt ra ngoài, chạy vô rừng tre thoát thân.' },
   ],
 };
 
@@ -36,12 +36,12 @@ const storyPigs: Story = {
   id: 'ba-chu-lon-con',
   title: 'Ba chú lợn con',
   scenes: [
-    { emoji: '🐷🐷🐷', text: 'Ba chú lợn con đã lớn. Mẹ bảo các con ra ở riêng, mỗi chú tự làm một ngôi nhà.' },
-    { emoji: '🌾🪵🧱', text: 'Chú lợn anh làm nhà bằng rơm. Chú lợn thứ hai làm nhà bằng gỗ. Chú lợn út làm nhà bằng gạch.' },
-    { emoji: '🐺🌾', text: 'Chó sói đến nhà lợn anh, thổi một hơi là nhà rơm bay mất.' },
-    { emoji: '🐺🪵', text: 'Sói đến nhà lợn thứ hai, nhà gỗ cũng đổ.' },
-    { emoji: '🐷🍽️', text: 'Hai chú lợn chạy sang nhà lợn út. Ba anh em ngồi ăn cơm trong ngôi nhà gạch chắc chắn.' },
-    { emoji: '🐺😞', text: 'Sói thổi mãi mà không phá được nhà gạch, đành bỏ đi. Ba anh em sống vui vẻ bên nhau.' },
+    { emoji: '🐷🐷🐷', text: 'Ba chú heo con đã lớn. Má biểu các con ra ở riêng, mỗi chú tự cất một căn nhà.' },
+    { emoji: '🌾🪵🧱', text: 'Chú heo anh cất nhà bằng rơm. Chú heo thứ hai cất nhà bằng gỗ. Chú heo út cất nhà bằng gạch.' },
+    { emoji: '🐺🌾', text: 'Chó sói tới nhà heo anh, thổi một hơi là nhà rơm bay mất tiêu.' },
+    { emoji: '🐺🪵', text: 'Sói tới nhà heo thứ hai, nhà gỗ cũng đổ.' },
+    { emoji: '🐷🍽️', text: 'Hai chú heo chạy qua nhà heo út. Ba anh em ngồi ăn cơm trong căn nhà gạch chắc chắn.' },
+    { emoji: '🐺😞', text: 'Sói thổi hoài mà hổng phá được nhà gạch, đành bỏ đi. Ba anh em sống vui vẻ bên nhau.' },
   ],
 };
 
@@ -87,20 +87,20 @@ export const WORLD3: Lesson[] = [
     { type: 'trace', items: ['A', 'Hà', 'Lê', 'Dì Tư'] },
   ]),
   lesson('bai-36', 'letters', 'Bài 36: am – ap', 'am ap', { letters: ['am', 'ap'] }, [
-    { type: 'meet', words: ['quả cam', 'xe đạp'], marks: ['am', 'ap'] },
+    { type: 'meet', words: ['cam', 'xe đạp'], marks: ['am', 'ap'] },
     { type: 'spell', words: ['am', 'cam', 'ap', 'đạp'] },
-    rhyme('am', ['khám', 'quả trám', 'vạm vỡ', 'tháp rùa', 'múa sạp', 'sáp nẻ']),
-    rhyme('ap', ['tháp rùa', 'múa sạp', 'sáp nẻ', 'khám', 'quả trám', 'vạm vỡ']),
+    rhyme('am', ['khám', 'trám', 'vạm vỡ', 'tháp rùa', 'múa sạp', 'sáp nẻ']),
+    rhyme('ap', ['tháp rùa', 'múa sạp', 'sáp nẻ', 'khám', 'trám', 'vạm vỡ']),
     { type: 'findLetter', targets: ['am', 'ap'], others: others('am', 'ap') },
-    { type: 'pick', mode: 'read', words: ['quả cam', 'xe đạp', 'khám', 'sáp nẻ'] },
-    { type: 'read', lines: ['Bé Lam đạp xe.', 'Mẹ có quả cam.', 'Cả nhà ra bờ hồ.', 'Bố chỉ Tháp Rùa.'] },
-    { type: 'trace', items: ['am', 'quả cam', 'ap', 'xe đạp'] },
+    { type: 'pick', mode: 'read', words: ['cam', 'xe đạp', 'khám', 'sáp nẻ'] },
+    { type: 'read', lines: ['Bé Lam đạp xe.', 'Mẹ có cam.', 'Cả nhà ra bờ hồ.', 'Bố chỉ Tháp Rùa.'] },
+    { type: 'trace', items: ['am', 'cam', 'ap', 'xe đạp'] },
   ]),
   lesson('bai-37', 'letters', 'Bài 37: ăm – ăp', 'ăm ăp', { letters: ['ăm', 'ăp'] }, [
     { type: 'meet', words: ['chăm chỉ', 'cặp da'], marks: ['ăm', 'ăp'] },
     { type: 'spell', words: ['ăm', 'tắm', 'ăp', 'gắp'] },
-    rhyme('ăm', ['tằm', 'tắm', 'nằm', 'thắp', 'bắp ngô', 'gắp']),
-    rhyme('ăp', ['thắp', 'bắp ngô', 'gắp', 'tằm', 'tắm', 'nằm']),
+    rhyme('ăm', ['tằm', 'tắm', 'nằm', 'thắp', 'bắp', 'gắp']),
+    rhyme('ăp', ['thắp', 'bắp', 'gắp', 'tằm', 'tắm', 'nằm']),
     { type: 'findLetter', targets: ['ăm', 'ăp'], others: others('ăm', 'ăp') },
     { type: 'pick', mode: 'read', words: ['chăm chỉ', 'cặp da', 'tắm', 'gắp'] },
     { type: 'read', lines: ['Bé Chi chăm chỉ.', 'Bà bị cảm, mẹ chăm bà.', 'Bố pha sữa cho bà.', 'Bé gắp cá cho bà.'] },
@@ -110,7 +110,7 @@ export const WORLD3: Lesson[] = [
   lesson('bai-39', 'review', 'Bài 39: Ôn tập', '🔁', {}, [
     { type: 'read', lines: ['Bé Chi chăm chỉ lắm.', 'Bé đi khắp nhà.', 'Bé đạp xe, bé vẽ ve.', 'Bé khám cho chó Lu.'] },
     { type: 'findLetter', targets: ['am', 'ap'], others: ['ăm', 'ăp', 'âm', 'âp', 'em', 'ep', 'im', 'ip', 'om'] },
-    { type: 'pick', mode: 'read', words: ['quả cam', 'cặp da', 'xe đạp', 'tắm'] },
+    { type: 'pick', mode: 'read', words: ['cam', 'cặp da', 'xe đạp', 'tắm'] },
   ]),
   lesson('bai-40', 'letters', 'Bài 40: âm – âp', 'âm âp', { letters: ['âm', 'âp'] }, [
     { type: 'meet', words: ['củ sâm', 'cá mập'], marks: ['âm', 'âp'] },
@@ -125,8 +125,8 @@ export const WORLD3: Lesson[] = [
   lesson('bai-41', 'letters', 'Bài 41: em – ep', 'em ep', { letters: ['em', 'ep'] }, [
     { type: 'meet', words: ['kem', 'dép'], marks: ['em', 'ep'] },
     { type: 'spell', words: ['em', 'kem', 'ep', 'dép'] },
-    rhyme('em', ['tem thư', 'xem ti vi', 'rèm', 'lễ phép', 'cá chép', 'ngõ hẹp']),
-    rhyme('ep', ['lễ phép', 'cá chép', 'ngõ hẹp', 'tem thư', 'xem ti vi', 'rèm']),
+    rhyme('em', ['tem thư', 'xem ti vi', 'rèm', 'lễ phép', 'cá chép', 'đường hẹp']),
+    rhyme('ep', ['lễ phép', 'cá chép', 'đường hẹp', 'tem thư', 'xem ti vi', 'rèm']),
     { type: 'findLetter', targets: ['em', 'ep'], others: others('em', 'ep') },
     { type: 'pick', mode: 'read', words: ['kem', 'dép', 'xem ti vi', 'tem thư'] },
     { type: 'read', lines: ['Bé Hà có kem.', 'Bố mua dép cho bé.', 'Bé xem ti vi.', 'Bé Lê lễ phép.'] },

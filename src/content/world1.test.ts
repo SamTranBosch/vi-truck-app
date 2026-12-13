@@ -204,7 +204,7 @@ describe('Tập đọc (reading lines)', () => {
     const texts = collectSpeech(WORLD1);
     expect(texts).toContain('Bé Hà ở bờ hồ');
     expect(texts).toContain('hồ');
-    expect(texts).toContain('Em đọc to nhé!');
+    expect(texts).toContain('Con đọc to nghen!');
   });
 });
 

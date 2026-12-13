@@ -114,4 +114,4 @@ export async function synthesize(text: string, opt: SynthOptions): Promise<Buffe
 }
 
 /** A few clips that tell voices apart: a letter name, a one-syllable word, tone minimal pair, a sentence. */
-export const SAMPLE_TEXTS = ['cờ', 'a', 'cá', 'cà', 'cả', 'Giỏi quá! Bé làm đúng rồi!', 'Tiếng nào có âm cờ?'];
+export const SAMPLE_TEXTS = ['cờ', 'a', 'cá', 'cà', 'cả', 'Chào con! Cô với con cùng lau xe nghen!', 'Tiếng nào có âm cờ?'];

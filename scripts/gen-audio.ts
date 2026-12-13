@@ -23,6 +23,7 @@ import { join } from 'node:path';
 import { allClips } from './list-audio';
 import { DEFAULT_SPEED, DEFAULT_VOICE, KEY_ENV, SAMPLE_TEXTS, VOICES, synthesize, type Provider } from './lib/tts';
 import { audioKey } from '../src/lib/audio';
+import { loadOverrides, spokenText } from './lib/pronounce';
 
 const args = process.argv.slice(2);
 const flag = (n: string) => args.includes(`--${n}`);
@@ -58,7 +59,9 @@ async function readRegistry(): Promise<{ default: string; sets: SetDef[] }> {
 /** VieNeu-TTS runs here, not behind a web API: one Python process makes all the clips (the model loads once). */
 function runVieneu(jobs: { out: string; text: string }[], voice: string, def?: Pick<SetDef, 'method' | 'tempo' | 'shortTempo'>): number {
   const file = join(tmpdir(), `vieneu-jobs-${process.pid}.json`);
-  writeFileSync(file, JSON.stringify(jobs));
+  // "say" = what the model is given when scripts/pronunciation.json corrects the text; the clip keeps the original key
+  const overrides = loadOverrides(join(process.cwd(), 'scripts', 'pronunciation.json'));
+  writeFileSync(file, JSON.stringify(jobs.map((j) => ({ ...j, say: spokenText(j.text, overrides) }))));
   const extra = def
     ? ['--method', def.method, '--tempo', String(def.tempo), ...(def.shortTempo ? ['--short-tempo', String(def.shortTempo)] : [])]
     : ['--tempo', speed];

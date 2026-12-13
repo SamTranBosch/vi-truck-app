@@ -1,0 +1,4 @@
+{
+  "note": "Empty on purpose: add an entry only after listening to a clip and hearing it wrong. Format: \"text shown in the app\": \"text given to the voice model\". See scripts/lib/pronounce.ts.",
+  "overrides": {}
+}
