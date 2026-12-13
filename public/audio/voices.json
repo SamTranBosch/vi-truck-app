@@ -22,6 +22,16 @@
       "note": "giọng đọc truyện"
     },
     {
+      "id": "nam-kim-thanh-dem",
+      "label": "Nam Bộ · Kim Thanh · có đệm",
+      "note": "giọng đọc truyện, để so sánh"
+    },
+    {
+      "id": "nam-thuy-dung-dem",
+      "label": "Nam Bộ · Thùy Dung · có đệm",
+      "note": "giọng tin tức, để so sánh"
+    },
+    {
       "id": "bac-mai-anh-dem",
       "label": "Giọng chuẩn (Bắc) · Mai Anh · có đệm",
       "note": "giọng tin tức"
