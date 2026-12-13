@@ -5,7 +5,8 @@
  * (public/audio/<voice set>/<key>.mp3, listed in public/audio/<voice set>/manifest.json). The voice sets
  * are listed in public/audio/voices.json and the parent picks one in the settings. If the clip is
  * missing (or the parent chose the device voice) we fall back to the browser's own Vietnamese voice
- * (speechSynthesis), so the app is usable from day one and gets better as real clips are added.
+ * (speechSynthesis), so the app is usable from day one and gets better as real clips are added. If the device has no
+ * Vietnamese voice the fallback stays silent rather than reading Vietnamese with an English voice.
  */
 
 /** Deterministic file name for a text: hex code points joined by "_" ("cá" -> "63_e1"). */
@@ -109,7 +110,7 @@ export class BrowserAudio implements AudioBackend {
   /** Plays a clip of another voice set without changing the choice (the "listen" button). */
   preview(setId: string, text: string): Promise<void> {
     this.stop();
-    if (setId === DEVICE_VOICE) return this.playSpeech(text);
+    if (setId === DEVICE_VOICE) return this.playSpeech(text, true);
     return this.playUrl(`${this.baseUrl}audio/${setId}/${audioKey(text)}.mp3`, () => this.playSpeech(text));
   }
 
@@ -184,9 +185,19 @@ export class BrowserAudio implements AudioBackend {
     });
   }
 
-  private playSpeech(text: string): Promise<void> {
+  /**
+   * The device voice is only used when the phone has a Vietnamese voice, or when the parent picked "device voice" on
+   * purpose. Without one the browser would read the Vietnamese text with its English voice (letter by letter), which
+   * sounds like a foreigner. A line with no clip then stays silent instead; the text is still on screen.
+   */
+  private canUseDevice(force: boolean): boolean {
+    return force || this.choice === DEVICE_VOICE || this.voice !== null;
+  }
+
+  private playSpeech(text: string, force = false): Promise<void> {
     return new Promise((resolve) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) return resolve();
+      if (!this.canUseDevice(force)) return resolve();
       const u = new SpeechSynthesisUtterance(text);
       u.lang = 'vi-VN';
       if (this.voice) u.voice = this.voice;
