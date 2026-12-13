@@ -12,8 +12,8 @@ const storyTwoGoats: Story = {
   scenes: [
     { emoji: '🐐🌉', text: 'Hai con dê cùng muốn qua cầu.' },
     { emoji: '🐐🐐', text: 'Cầu hẹp quá. Hai con dê gặp nhau giữa cầu.' },
-    { emoji: '💢🐐', text: 'Con nào cũng không chịu nhường. Chúng húc nhau.' },
-    { emoji: '💦🐐', text: 'Cả hai cùng rơi xuống nước.' },
+    { emoji: '💢🐐', text: 'Con nào cũng hổng chịu nhường. Tụi nó húc nhau.' },
+    { emoji: '💦🐐', text: 'Cả hai cùng té xuống nước.' },
   ],
 };
 
@@ -22,10 +22,10 @@ const storyFoxSchool: Story = {
   id: 'chon-con-di-hoc',
   title: 'Chồn con đi học',
   scenes: [
-    { emoji: '🦊⚽', text: 'Chồn con mải đá bóng nên không đến trường.' },
-    { emoji: '🦊😢', text: 'Các bạn đều đi học, không ai chơi với chồn con.' },
-    { emoji: '🦊🦋', text: 'Chồn con mải đuổi theo bướm nên bị lạc trong rừng.' },
-    { emoji: '🦊❓', text: 'Chồn con chưa biết đọc chữ nên không hiểu biển chỉ đường.' },
+    { emoji: '🦊⚽', text: 'Chồn con mê đá banh nên hổng tới trường.' },
+    { emoji: '🦊😢', text: 'Các bạn đều đi học, hổng ai chơi với chồn con.' },
+    { emoji: '🦊🦋', text: 'Chồn con mê chạy theo bươm bướm nên bị lạc trong rừng.' },
+    { emoji: '🦊❓', text: 'Chồn con chưa biết đọc chữ nên hổng hiểu bảng chỉ đường.' },
     { emoji: '🦁🦊', text: 'Bác sư tử đưa chồn con về nhà.' },
     { emoji: '🦊🎒', text: 'Từ hôm đó, chồn con chăm chỉ đi học.' },
   ],
@@ -36,12 +36,12 @@ const storyTwoChicks: Story = {
   id: 'hai-chu-ga-con',
   title: 'Hai chú gà con',
   scenes: [
-    { emoji: '🐥🐛', text: 'Hai anh em gà con ra vườn kiếm ăn. Chúng thấy một con mồi.' },
+    { emoji: '🐥🐛', text: 'Hai anh em gà con ra vườn kiếm ăn. Tụi nó thấy một con mồi.' },
     { emoji: '🐥🐥', text: 'Đói bụng quá, hai chú gà cùng giành con mồi.' },
     { emoji: '💢🐥', text: 'Hai anh em cãi nhau ầm ĩ.' },
-    { emoji: '🐛🐥', text: 'Con mồi lại bò ra. Hai chú gà lại lao vào giành.' },
-    { emoji: '🐭🐥', text: 'Chuột chạy đến nói: Anh em phải biết nhường nhau chứ!' },
-    { emoji: '😔🐥', text: 'Hai chú gà con ân hận và xấu hổ.' },
+    { emoji: '🐛🐥', text: 'Con mồi lại bò ra. Hai chú gà lại lao vô giành.' },
+    { emoji: '🐭🐥', text: 'Chuột chạy tới nói: Anh em phải biết nhường nhau chớ!' },
+    { emoji: '😔🐥', text: 'Hai chú gà con ăn năn và mắc cỡ.' },
   ],
 };
 
@@ -82,7 +82,7 @@ export const WORLD1: Lesson[] = [
       { type: 'meet', words: ['cà', 'cá'] },
       { type: 'spell', words: ['cà', 'cá'] },
       { type: 'hunt', kind: 'tone', tone: 'huyen', words: ['bò', 'gà', 'nhà', 'cà', 'thỏ', 'nho'] },
-      { type: 'hunt', kind: 'tone', tone: 'sac', words: ['cá', 'lá', 'cú', 'bóng', 'chó', 'hổ'] },
+      { type: 'hunt', kind: 'tone', tone: 'sac', words: ['cá', 'lá', 'cú', 'bánh', 'chó', 'hổ'] },
       { type: 'trace', items: ['cà', 'cá'] },
     ],
   },
@@ -145,7 +145,7 @@ export const WORLD1: Lesson[] = [
       { type: 'meet', words: ['đèn', 'xe'], marks: ['đ', 'e'] },
       { type: 'spell', words: ['đa', 'đe'] },
       { type: 'hunt', kind: 'sound', target: { onset: 'đ' }, words: ['đèn', 'đá', 'đàn', 'đĩa', 'xe', 'lá'] },
-      { type: 'hunt', kind: 'sound', target: { vowel: 'e' }, words: ['xe', 'sẻ', 'ghe', 'bé', 'dứa', 'cá'] },
+      { type: 'hunt', kind: 'sound', target: { vowel: 'e' }, words: ['xe', 'sẻ', 'ghe', 'bé', 'thơm', 'cá'] },
       { type: 'findLetter', targets: ['đ', 'e'], others: ['d', 'a', 'o', 's', 'x', 'v', 'n', 'r', 'k', 'c'] },
       { type: 'pick', mode: 'read', words: ['đá', 'cờ', 'cô', 'cá'] },
       { type: 'read', lines: ['đa', 'đò', 'đố', 'đổ', 'dẻ'] },
@@ -191,7 +191,7 @@ export const WORLD1: Lesson[] = [
     activities: [
       { type: 'meet', words: ['bê', 'bí'], marks: ['b'] },
       { type: 'spell', words: ['bê', 'bễ'] },
-      { type: 'hunt', kind: 'sound', target: { onset: 'b' }, words: ['bò', 'bóng', 'bánh', 'bí', 'lá', 'gà'] },
+      { type: 'hunt', kind: 'sound', target: { onset: 'b' }, words: ['bò', 'bơ', 'bánh', 'bí', 'lá', 'gà'] },
       { type: 'hunt', kind: 'tone', tone: 'nga', words: ['vẽ', 'đũa', 'sữa', 'võ', 'cá', 'gà'] },
       { type: 'pick', mode: 'read', words: ['bò', 'bê', 'cọ', 'lê'] },
       { type: 'read', lines: ['Bê la cà ở bờ đê.', 'Dê ở bờ đê.', 'Có dế, có dê, có bê.'] },

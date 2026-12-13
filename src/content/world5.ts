@@ -11,11 +11,11 @@ const storyClouds: Story = {
   id: 'may-den-va-may-trang',
   title: 'Mây đen và mây trắng',
   scenes: [
-    { emoji: '☁️💬', text: 'Mây trắng thấy mây đen thì chê: Trông bạn đen đúa, xấu xí quá!' },
-    { emoji: '☁️😶', text: 'Mây đen lặng im, nghĩ mãi về điều mây trắng nói.' },
+    { emoji: '☁️💬', text: 'Mây trắng thấy mây đen thì chê: Trông bạn đen thui, xấu xí quá trời!' },
+    { emoji: '☁️😶', text: 'Mây đen làm thinh, nghĩ hoài về điều mây trắng nói.' },
     { emoji: '🌧️😢', text: 'Mây đen buồn quá, bật khóc. Nước mắt mây đen rơi xuống thành mưa.' },
     { emoji: '🌾🌸', text: 'Mưa rơi xuống, mang nước về cho cánh đồng, cho cây cỏ, hoa lá tươi tốt.' },
-    { emoji: '☁️😳', text: 'Mây trắng thấy vậy thì xấu hổ. Mây trắng tự trách mình đã chê mây đen.' },
+    { emoji: '☁️😳', text: 'Mây trắng thấy vậy thì mắc cỡ. Mây trắng tự trách mình đã chê mây đen.' },
   ],
 };
 
@@ -25,7 +25,7 @@ const storyWindSun: Story = {
   scenes: [
     { emoji: '🌬️😤', text: 'Thần gió kiêu ngạo, lúc nào cũng khoe mình khỏe nhất.' },
     { emoji: '🌬️☀️', text: 'Thần gió nói với Mặt Trời: Ta đố ngươi làm người đi đường cởi áo. Mặt Trời nhận lời.' },
-    { emoji: '🌬️🧥', text: 'Thần gió dương oai, thổi thật mạnh. Người đi đường càng ôm chặt áo hơn.' },
+    { emoji: '🌬️🧥', text: 'Thần gió dương oai, thổi thiệt mạnh. Người đi đường càng ôm chặt áo hơn.' },
     { emoji: '☀️😅', text: 'Mặt Trời thử sức, tỏa nắng ấm. Người đi đường thấy nóng, liền tự cởi áo ra.' },
   ],
 };
@@ -53,14 +53,14 @@ export const WORLD5: Lesson[] = [
     { type: 'pick', mode: 'read', words: ['cân', 'vật', 'mận', 'tết'] },
   ]),
   lesson('bai-64', 'letters', 'Bài 64: in – it', 'in it', { letters: ['in', 'it'] }, [
-    { type: 'meet', words: ['đèn pin', 'quả mít'], marks: ['in', 'it'] },
+    { type: 'meet', words: ['đèn pin', 'mít'], marks: ['in', 'it'] },
     { type: 'spell', words: ['in', 'pin', 'it', 'mít'] },
     rhyme('in', ['nhìn', 'tin', 'nín', 'chín', 'vịt', 'thịt']),
-    rhyme('it', ['vịt', 'thịt', 'quả mít', 'nhìn', 'tin', 'chín']),
+    rhyme('it', ['vịt', 'thịt', 'mít', 'nhìn', 'tin', 'chín']),
     { type: 'findLetter', targets: ['in', 'it'], others: others('in', 'it') },
-    { type: 'pick', mode: 'read', words: ['đèn pin', 'quả mít', 'vịt', 'thịt'] },
-    { type: 'read', lines: ['Gần nhà Ngân có hồ sen.', 'Sen nở kín hồ.', 'Bà có quả mít.', 'Mẹ mua thịt cho bé.'] },
-    { type: 'trace', items: ['in', 'đèn pin', 'it', 'quả mít'] },
+    { type: 'pick', mode: 'read', words: ['đèn pin', 'mít', 'vịt', 'thịt'] },
+    { type: 'read', lines: ['Gần nhà Ngân có hồ sen.', 'Sen nở kín hồ.', 'Bà có mít.', 'Mẹ mua thịt cho bé.'] },
+    { type: 'trace', items: ['in', 'đèn pin', 'it', 'mít'] },
   ]),
   lesson('bai-65', 'letters', 'Bài 65: iên – iêt', 'iên', { letters: ['iên', 'iêt'] }, [
     { type: 'meet', words: ['cô tiên', 'Việt Nam'], marks: ['iên', 'iêt'] },
@@ -85,8 +85,8 @@ export const WORLD5: Lesson[] = [
   lesson('bai-67', 'letters', 'Bài 67: on – ot', 'on ot', { letters: ['on', 'ot'] }, [
     { type: 'meet', words: ['mẹ con', 'chim hót'], marks: ['on', 'ot'] },
     { type: 'spell', words: ['on', 'con', 'ot', 'hót'] },
-    rhyme('on', ['nón lá', 'ném còn', 'mẹ con', 'quả nhót', 'rót trà', 'sọt cá']),
-    rhyme('ot', ['quả nhót', 'rót trà', 'sọt cá', 'nón lá', 'ném còn', 'mẹ con']),
+    rhyme('on', ['nón lá', 'ném còn', 'mẹ con', 'nhót', 'rót trà', 'sọt cá']),
+    rhyme('ot', ['nhót', 'rót trà', 'sọt cá', 'nón lá', 'ném còn', 'mẹ con']),
     { type: 'findLetter', targets: ['on', 'ot'], others: others('on', 'ot') },
     { type: 'pick', mode: 'read', words: ['mẹ con', 'chim hót', 'nón lá', 'rót trà'] },
     { type: 'read', lines: ['Mẹ con Hà ở nhà bà.', 'Chim hót ở bờ hồ.', 'Bé rót trà cho bà.', 'Bà có nón lá.'] },

@@ -71,7 +71,7 @@ describe('welcome, resume and parent view', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu chơi' }));
     await tick(50);
     expect(screen.getByRole('group', { name: /dưới lớp bùn/ })).toBeInTheDocument();
-    expect(spoken.some((t) => t.includes('Chào bé'))).toBe(true);
+    expect(spoken.some((t) => t.includes('Chào con'))).toBe(true);
     expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!).welcomed).toBe(true);
   });
 
@@ -196,8 +196,8 @@ describe('App flow', () => {
     await boot();
     fireEvent.click(tile('bai-1'));
     expect(screen.queryByRole('region')).toBeNull();
-    expect(document.querySelector('.banner')).toHaveTextContent('Chưa đến lượt bài này.');
-    expect(spoken).toContain('Chưa đến lượt bài này.');
+    expect(document.querySelector('.banner')).toHaveTextContent('Chưa tới lượt bài này nè.');
+    expect(spoken).toContain('Chưa tới lượt bài này nè.');
   });
 
   it('finishing the first lesson saves progress, wipes its mud and opens the next tile', async () => {
@@ -230,7 +230,7 @@ describe('App flow', () => {
     expect(document.querySelector('.mud.wiping')).not.toBeNull();
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     expect(Object.keys(saved.completed)).toEqual(['mo-dau']);
-    expect(spoken).toContain('Bé đã lau xong một mảnh bùn!');
+    expect(spoken).toContain('Con lau xong một mảnh bùn rồi nè!');
   });
 
   it('the lesson bar can step back to the previous activity, and celebration can open the next lesson', async () => {

@@ -11,12 +11,12 @@ const storyNeighbours: Story = {
   id: 'hang-xom',
   title: 'Hàng xóm',
   scenes: [
-    { emoji: '🦦😷', text: 'Chồn mẹ bị ốm, nằm trong chăn. Mấy chú chồn con rất lo.' },
+    { emoji: '🦦😷', text: 'Chồn má bị bệnh, nằm trong mền. Mấy chú chồn con lo lắm.' },
     { emoji: '🐦🌳', text: 'Chim sẻ đậu trên cành cây, nhìn thấy chuyện ở nhà chồn.' },
-    { emoji: '🐘💦', text: 'Sẻ báo tin cho bác voi. Bác voi lấy vòi hút nước, mang đến giúp nhà chồn.' },
-    { emoji: '🐿️🍲', text: 'Sẻ còn báo tin cho cô sóc. Cô sóc nấu cháo, mang sang cho chồn mẹ.' },
+    { emoji: '🐘💦', text: 'Sẻ báo tin cho bác voi. Bác voi lấy vòi hút nước, mang tới giúp nhà chồn.' },
+    { emoji: '🐿️🍲', text: 'Sẻ còn báo tin cho cô sóc. Cô sóc nấu cháo, mang qua cho chồn má.' },
     { emoji: '🦘💊', text: 'Nhận được tin của sẻ, chuột túi cũng chạy tới giúp, chăm sóc cả nhà chồn.' },
-    { emoji: '🦦🙏', text: 'Chồn mẹ rất cảm động, nói lời cảm ơn mọi người đã giúp đỡ.' },
+    { emoji: '🦦🙏', text: 'Chồn má cảm động lắm, nói lời cảm ơn mọi người đã giúp đỡ.' },
   ],
 };
 
@@ -24,12 +24,12 @@ const storyGirlBear: Story = {
   id: 'co-be-va-con-gau',
   title: 'Cô bé và con gấu',
   scenes: [
-    { emoji: '👧🦋', text: 'Bố mẹ đi vắng, cô bé ở nhà một mình, chạy ra vườn bắt bướm.' },
-    { emoji: '🐻😨', text: 'Bỗng một con gấu to xuất hiện sau hàng rào. Cô bé đứng im vì sợ.' },
+    { emoji: '👧🦋', text: 'Ba má đi vắng, cô bé ở nhà một mình, chạy ra vườn bắt bươm bướm.' },
+    { emoji: '🐻😨', text: 'Bỗng một con gấu to xuất hiện sau hàng rào. Cô bé đứng im re vì sợ.' },
     { emoji: '🐻🤕', text: 'Cô bé thấy gấu ngồi xuống, ôm chân đau. Cô bé thấy đỡ sợ hơn.' },
-    { emoji: '👧🪡', text: 'Cô bé nhẹ nhàng nhổ chiếc gai đâm vào chân gấu.' },
-    { emoji: '👨‍👩‍👧😮', text: 'Bố mẹ về nhà, nghe cô bé kể lại mọi chuyện, ai cũng ngạc nhiên và khen con.' },
-    { emoji: '🐻🍯', text: 'Hôm sau, gấu mang mật ong đến tặng cô bé để tỏ lòng biết ơn.' },
+    { emoji: '👧🪡', text: 'Cô bé nhẹ nhàng nhổ cái gai đâm vô chân gấu.' },
+    { emoji: '👨‍👩‍👧😮', text: 'Ba má về tới nhà, nghe cô bé kể lại mọi chuyện, ai cũng ngạc nhiên rồi khen con.' },
+    { emoji: '🐻🍯', text: 'Hôm sau, gấu mang mật ong tới tặng cô bé để tỏ lòng biết ơn.' },
   ],
 };
 
@@ -37,11 +37,11 @@ const storyCrane: Story = {
   id: 'ong-lao-va-seu-nho',
   title: 'Ông lão và sếu nhỏ',
   scenes: [
-    { emoji: '👴🌲', text: 'Ông lão đi vào rừng, nghe tiếng kêu khẽ bên bờ nước. Ông thấy một chú sếu nhỏ bị thương.' },
+    { emoji: '👴🌲', text: 'Ông lão đi vô rừng, nghe tiếng kêu khẽ bên bờ nước. Ông thấy một chú sếu nhỏ bị thương.' },
     { emoji: '🦩😨', text: 'Mấy con sếu lớn thấy ông lão thì sợ hãi, bay lên cao.' },
-    { emoji: '👴🩹', text: 'Ông lão nhẹ nhàng băng vết thương cho sếu nhỏ. Sếu bố và sếu mẹ đứng xa nhìn.' },
-    { emoji: '👴🕊️', text: 'Khi vết thương đã lành, ông lão thả sếu nhỏ về với bố mẹ.' },
-    { emoji: '🏠🦩', text: 'Gia đình sếu mang quà đến cảm ơn ông lão.' },
+    { emoji: '👴🩹', text: 'Ông lão nhẹ nhàng băng vết thương cho sếu nhỏ. Sếu ba với sếu má đứng xa nhìn.' },
+    { emoji: '👴🕊️', text: 'Khi vết thương đã lành, ông lão thả sếu nhỏ về với ba má.' },
+    { emoji: '🏠🦩', text: 'Gia đình sếu mang quà tới cảm ơn ông lão.' },
     { emoji: '🌅👴', text: 'Ông lão ước mình có đôi cánh. Từ đó, đàn sếu hay bay về thăm ông.' },
   ],
 };
@@ -66,20 +66,20 @@ const others = (...targets: string[]) =>
 
 export const WORLD6: Lesson[] = [
   lesson('bai-79', 'letters', 'Bài 79: âng – âc', 'âng âc', { letters: ['âng', 'âc'] }, [
-    { type: 'meet', words: ['nhà tầng', 'quả gấc'], marks: ['âng', 'âc'] },
+    { type: 'meet', words: ['nhà tầng', 'gấc'], marks: ['âng', 'âc'] },
     { type: 'spell', words: ['âng', 'tầng', 'âc', 'gấc'] },
-    rhyme('âng', ['vầng trăng', 'ngẩng lên', 'nhà tầng', 'bậc thang', 'nhấc lên', 'quả gấc']),
-    rhyme('âc', ['bậc thang', 'nhấc lên', 'quả gấc', 'vầng trăng', 'ngẩng lên', 'nhà tầng']),
+    rhyme('âng', ['vầng trăng', 'ngẩng lên', 'nhà tầng', 'bậc thang', 'nhấc lên', 'gấc']),
+    rhyme('âc', ['bậc thang', 'nhấc lên', 'gấc', 'vầng trăng', 'ngẩng lên', 'nhà tầng']),
     { type: 'findLetter', targets: ['âng', 'âc'], others: others('âng', 'âc') },
-    { type: 'pick', mode: 'read', words: ['nhà tầng', 'quả gấc', 'vầng trăng', 'bậc thang'] },
-    { type: 'read', lines: ['Nhà bà có bậc thang.', 'Vầng trăng sáng ở bờ hồ.', 'Mẹ có quả gấc.', 'Bé ngẩng lên nhìn nhà tầng.'] },
-    { type: 'trace', items: ['âng', 'nhà tầng', 'âc', 'quả gấc'] },
+    { type: 'pick', mode: 'read', words: ['nhà tầng', 'gấc', 'vầng trăng', 'bậc thang'] },
+    { type: 'read', lines: ['Nhà bà có bậc thang.', 'Vầng trăng sáng ở bờ hồ.', 'Mẹ có gấc.', 'Bé ngẩng lên nhìn nhà tầng.'] },
+    { type: 'trace', items: ['âng', 'nhà tầng', 'âc', 'gấc'] },
   ]),
   lesson('bai-80', 'story', 'Bài 80: Hàng xóm', '📖', {}, [{ type: 'story', story: storyNeighbours }]),
   lesson('bai-81', 'review', 'Bài 81: Ôn tập', '🔁', {}, [
     { type: 'read', lines: ['Bác thợ săn gặp vượn mẹ.', 'Vượn mẹ ôm vượn con.', 'Bác thợ nhìn vượn mẹ.', 'Bác bỏ nghề săn bắn.'] },
     { type: 'findLetter', targets: ['âng', 'âc'], others: ['ang', 'ac', 'ăng', 'ăc', 'ân', 'ât', 'ăn', 'ăt', 'am'] },
-    { type: 'pick', mode: 'read', words: ['nhà tầng', 'quả gấc', 'thang', 'măng'] },
+    { type: 'pick', mode: 'read', words: ['nhà tầng', 'gấc', 'thang', 'măng'] },
   ]),
   lesson('bai-82', 'letters', 'Bài 82: eng – ec', 'eng ec', { letters: ['eng', 'ec'] }, [
     { type: 'meet', words: ['xà beng', 'béc giê'], marks: ['eng', 'ec'] },
@@ -177,7 +177,7 @@ export const WORLD6: Lesson[] = [
     { type: 'read', lines: ['Đêm trăng, bà chỉ cho Bi.', 'Chú bé ở trên cung trăng.', 'Chú bé buồn vì nhớ nhà.', 'Mặt đất quá xa.'] },
     sound('ngh', ['nghé', 'nghe', 'nghệ', 'ngỗng', 'ngô', 'ngựa']),
     { type: 'findLetter', targets: ['ương', 'ưng'], others: ['ươn', 'ươc', 'uông', 'uôn', 'ung', 'ưc', 'ong', 'ông', 'ang'] },
-    { type: 'pick', mode: 'read', words: ['gương', 'quả mướp', 'thước', 'trứng'] },
+    { type: 'pick', mode: 'read', words: ['gương', 'mướp', 'thước', 'trứng'] },
     { type: 'trace', items: ['trăng', 'cung', 'nhớ'] },
   ]),
 ];

@@ -18,7 +18,7 @@ export const PICS: Record<string, string> = {
   // ơ d
   'nơ': '🎀', 'phở': '🍜', 'bơ': '🥑', 'xe': '🚗', 'táo': '🍎', 'dâu': '🍓', 'dừa': '🥥', 'khỉ': '🐒',
   // đ e
-  'đèn': '💡', 'đá': '🪨', 'đàn': '🎸', 'đĩa': '🍽️', 'sẻ': '🐦', 'ghe': '🛶', 'bé': '👶', 'dứa': '🍍',
+  'đèn': '💡', 'đá': '🪨', 'đàn': '🎸', 'đĩa': '🍽️', 'sẻ': '🐦', 'ghe': '🛶', 'bé': '👶', 'dứa': '🍍', 'thơm': '🍍',
   // ê l
   'lê': '🍐', 'bê': '🐮', 'ếch': '🐸', 'lửa': '🔥', 'lúa': '🌾', 'lọ': '🏺',
   // b ngã
@@ -37,7 +37,7 @@ export const PICS: Record<string, string> = {
   'ngà': '🐘', 'nghé': '🐃', 'ngô': '🌽', 'ngỗng': '🦢', 'nghe': '👂', 'nghỉ': '🛌', 'nghệ': '🍠',
   'pi a nô': '🎹', 'pa nô': '🪧', 'pin': '🔋', 'phà': '⛴️', 'cà phê': '☕', 'phố cổ': '🏘️',
   'quả lê': '🍐', 'rổ cá': '🧺🐟', 'quả cam': '🍊', 'quần': '👖', 'quạ': '🐦', 'rùa': '🐢', 'rau': '🥬', 'rồng': '🐉',
-  'sóc': '🐿️', 'sò': '🐚', 'sổ': '📓', 'xe ca': '🚌', 'xương': '🦴',
+  'sóc': '🐿️', 'sò': '🐚', 'sổ': '📓', 'xe ca': '🚌', 'xe đò': '🚌', 'xương': '🦴',
   'tay': '✋', 'tô': '🥣', 'tỏi': '🧄', 'thìa': '🥄', 'thư': '✉️', 'tivi': '📺',
   'tre': '🎍', 'trà': '🍵', 'trứng': '🥚', 'trăng': '🌙',
   'tủ': '🗄️', 'sư tử': '🦁', 'cá thu': '🐟', 'chữ': '🔤',
@@ -102,6 +102,9 @@ export const PICS: Record<string, string> = {
   'quả lắc': '🕰️',
   // world 6 (crane truck)
   'buồng': '🍌', 'buộc': '🪢', 'béc giê': '🐕', 'bông súng': '🌸', 'bậc thang': '🪜', 'chim ưng': '🦅', 'chong chóng': '🌀', 'chuông': '🔔', 'cá diếc': '🐟', 'cá mực': '🦑', 'cá nục': '🐠', 'cóc': '🐸', 'cúc': '🌼', 'cốc': '🥛', 'củ riềng': '🥔', 'dòng sông': '🏞️', 'giường': '🛏️', 'giọt sương': '💧', 'guốc': '👠', 'gõ chiêng': '🥁', 'gõ kẻng': '🛎️', 'gương': '🪞', 'gốc đa': '🌳', 'gừng': '🌰', 'hạt ngọc': '🦪', 'khiêng': '🛋️', 'khóm trúc': '🎋', 'luống': '🌱', 'lưng': '💆', 'lược': '💇', 'lợn eng éc': '🐖', 'lực sĩ': '💪', 'ngẩng lên': '🙄', 'nhà tầng': '🏢', 'nhấc lên': '📞', 'ong': '🐝', 'quả gấc': '🍊', 'rước đèn': '🏮', 'rừng': '🌲', 'sung': '🍏', 'sân trường': '🏫', 'thuốc': '💊', 'thông': '🎄', 'thùng rác': '🗑️', 'thược dược': '🌺', 'thợ mộc': '🪚', 'thức đêm': '🌙', 'tiệc': '🎉', 'võng': '🏖️', 'vầng trăng': '🌕', 'xe téc': '🚛', 'xiếc': '🎪', 'xuống': '⬇️', 'xà beng': '⛏️', 'xúc đất': '🏗️', 'xẻng': '🥄', 'yểng': '🐦', 'đuốc': '🔥', 'đọc': '📖', 'đồng lúa': '🌾', 'ốc': '🐌',
+  // Southern wording: bare fruit names and Southern picture words
+  'cam': '🍊', 'trám': '🍇', 'muỗm': '🥭', 'mướp': '🥒', 'mít': '🍈', 'nhót': '🍅', 'gấc': '🍊',
+  'bắp': '🌽', 'đường hẹp': '🛣️', 'búp trà': '🍃', 'hạt đậu': '🌰',
 };
 
 export function pic(word: string): string | undefined {

@@ -31,6 +31,15 @@ rushed), so the `dem` and `cau` sets add silence/context around short words and 
 In the app: hold the gear 1.5 s -> "Giọng cô giáo" -> "Nghe thử" -> pick. The choice is saved with the progress.
 Generate sets: Actions -> Teacher voice -> provider `vieneu`, mode `sets`, voice `all` (or ids, comma separated; `force` redoes them).
 Only the chosen set is downloaded and cached for offline use, so after a deploy reload twice.
+The default set is `nam-thuc-doan-dem` (Thục Đoan with padding). Kim Thanh and Thùy Dung are extra Southern women to compare;
+a set only shows up in the app once its clips exist.
+
+**Wording.** The teacher talks like a Southern woman: "con", "cô", "nghen", "nè" (`src/content/phrases.ts`). A clip is keyed by its
+text, so after changing a line the new line is read by the phone's voice until you run Actions -> Teacher voice -> mode `sets`, voice
+`all` (it makes only the missing clips). To fix one word the model says badly, add it to `scripts/pronunciation.json`
+(`"text in the app": "text for the model"`), then regenerate it with `npm run audio:gen -- --provider vieneu --sets all --only "text" --force`.
+Southern speakers say hỏi and ngã with the same tone, so for the tone lessons the Northern set (`bac-mai-anh-dem`) is the one that
+keeps the two apart.
 
 ## Teacher voice (Southern female)
 Until clips exist the app uses the phone's built-in Vietnamese voice (northern, robotic). The real teacher voice is

@@ -14,6 +14,7 @@ export function audioKey(text: string): string {
 }
 
 import { getAudioContext } from './ctx';
+import { PHRASES } from '../content/phrases';
 
 export interface VoiceSet {
   id: string;
@@ -237,8 +238,12 @@ export function voiceSets(): VoiceSet[] {
 export function activeVoice(): string {
   return backend instanceof BrowserAudio ? backend.activeVoice() : DEVICE_VOICE;
 }
-/** The clips the parent hears when comparing voices: two letter sounds, a word and a praise. */
-export const VOICE_PREVIEW_TEXTS = ['cờ', 'a', 'cá', 'Giỏi quá! Bé làm đúng rồi!'];
+/**
+ * The clips the parent hears when comparing voices: two letter sounds, a word and the teacher's greeting.
+ * Every text must be one the app really says (a fixed phrase or a lesson text), otherwise no voice set has a clip for it
+ * and the preview falls back to the phone's voice.
+ */
+export const VOICE_PREVIEW_TEXTS = ['cờ', 'a', 'cá', PHRASES.welcome];
 export async function previewVoice(setId: string): Promise<void> {
   if (!(backend instanceof BrowserAudio)) return;
   for (const text of VOICE_PREVIEW_TEXTS) await backend.preview(setId, text);

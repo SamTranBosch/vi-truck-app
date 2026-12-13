@@ -3,7 +3,7 @@
 
   python3 scripts/vieneu_synth.py --jobs jobs.json --voice "Thục Đoan" --method pad --tempo 0.9 --short-tempo 0.8
 
-jobs.json: [{"out": "public/audio/<set>/<key>.mp3", "text": "cá"}, ...]
+jobs.json: [{"out": "public/audio/<set>/<key>.mp3", "text": "cá", "say": "cá"}, ...]   ("say" is optional: what to speak)
 Needs: pip install vieneu soundfile numpy, and ffmpeg. Exit code 2 when some clips failed (the others are kept).
 The model (a few hundred MB) is downloaded from Hugging Face on the first run.
 
@@ -100,7 +100,8 @@ failed = 0
 fallbacks = 0
 short_tempo = args.short_tempo if args.short_tempo is not None else args.tempo
 for i, job in enumerate(jobs, 1):
-    text, out = job["text"], job["out"]
+    # "say" (optional) is the corrected spelling from scripts/pronunciation.json; the clip file name comes from "out"
+    text, out = job.get("say") or job["text"], job["out"]
     short = is_short(text)
     tempo = short_tempo if short else args.tempo
     how = args.method

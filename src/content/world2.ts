@@ -11,11 +11,11 @@ const storyTwoFriends: Story = {
   id: 'doi-ban',
   title: 'Đôi bạn',
   scenes: [
-    { emoji: '🐿️🐿️', text: 'Trong rừng có hai bạn sóc rất thân nhau: sóc nâu và sóc đỏ.' },
+    { emoji: '🐿️🐿️', text: 'Trong rừng có hai bạn sóc rất thân nhau: sóc nâu với sóc đỏ.' },
     { emoji: '⛈️🌲', text: 'Đêm đó, trong rừng có mưa to gió lớn.' },
-    { emoji: '🌅🐿️', text: 'Sáng sớm thức dậy, sóc nâu nghĩ đến bạn. Sóc nâu đi tìm quả thông.' },
-    { emoji: '🧺🌰', text: 'Sóc nâu nhặt được một giỏ quả thông đầy.' },
-    { emoji: '🏠🐿️', text: 'Khi trở về nhà, sóc nâu thấy bạn đang đứng chờ ở cửa.' },
+    { emoji: '🌅🐿️', text: 'Sáng sớm thức dậy, sóc nâu nhớ tới bạn. Sóc nâu đi kiếm trái thông.' },
+    { emoji: '🧺🌰', text: 'Sóc nâu lượm được một giỏ đầy trái thông.' },
+    { emoji: '🏠🐿️', text: 'Khi về tới nhà, sóc nâu thấy bạn đang đứng chờ ngoài cửa.' },
     { emoji: '🤗🐿️', text: 'Hai bạn gặp lại nhau, ôm nhau thật vui.' },
   ],
 };
@@ -24,10 +24,10 @@ const storyAntDove: Story = {
   id: 'kien-va-bo-cau',
   title: 'Kiến và bồ câu',
   scenes: [
-    { emoji: '🐜💦', text: 'Kiến xuống suối uống nước thì bị rơi xuống nước.' },
-    { emoji: '🕊️🍃', text: 'Bồ câu thấy kiến, thả một chiếc lá xuống suối cho kiến bám vào.' },
+    { emoji: '🐜💦', text: 'Kiến xuống suối uống nước thì bị té xuống nước.' },
+    { emoji: '🕊️🍃', text: 'Bồ câu thấy kiến, thả một cái lá xuống suối cho kiến bám vô.' },
     { emoji: '🏹🕊️', text: 'Bác thợ săn giương cung, định bắn bồ câu.' },
-    { emoji: '🐜🦶', text: 'Kiến cắn vào chân bác thợ săn. Bồ câu bay đi thoát nạn.' },
+    { emoji: '🐜🦶', text: 'Kiến cắn vô chân bác thợ săn. Bồ câu bay đi thoát nạn.' },
   ],
 };
 
@@ -50,14 +50,14 @@ export const WORLD2: Lesson[] = [
     { type: 'trace', items: ['gh', 'ghế', 'gỗ', '6', '7'] },
   ]),
   lesson('bai-17', 'letters', 'Bài 17: gi – k', 'gi k', { letters: ['gi', 'k'] }, [
-    { type: 'meet', words: ['giá đỗ', 'kì đà'], marks: ['gi', 'k'] },
+    { type: 'meet', words: ['giá', 'kì đà'], marks: ['gi', 'k'] },
     { type: 'spell', words: ['giá', 'kì'] },
     sound('gi', ['giò', 'giỏ', 'giá', 'kẻ', 'kể', 'kéo']),
     sound('k', ['kẻ', 'kể', 'kéo', 'giò', 'giá', 'gà']),
     { type: 'findLetter', targets: ['gi', 'k'], others: ['g', 'h', 'kh', 'i', 'c', 'n', 'm', 'e', 'a'] },
     { type: 'pick', mode: 'read', words: ['giá', 'giò', 'giỏ', 'kẻ'] },
     { type: 'read', lines: ['Bé Kì có giò.', 'Bà có giỏ cá.', 'Kì đà ở bờ hồ.'] },
-    { type: 'trace', items: ['gi', 'giá đỗ', 'k', 'kì đà'] },
+    { type: 'trace', items: ['gi', 'giá', 'k', 'kì đà'] },
   ]),
   lesson('bai-18', 'letters', 'Bài 18: kh – m', 'kh m', { letters: ['kh', 'm'] }, [
     { type: 'meet', words: ['khế', 'me'], marks: ['kh', 'm'] },
@@ -122,14 +122,14 @@ export const WORLD2: Lesson[] = [
     { type: 'trace', items: ['qu', 'quả lê', 'r', 'rổ cá'] },
   ]),
   lesson('bai-25', 'letters', 'Bài 25: s – x', 's x', { letters: ['s', 'x'] }, [
-    { type: 'meet', words: ['sẻ', 'xe ca'], marks: ['s', 'x'] },
+    { type: 'meet', words: ['sẻ', 'xe đò'], marks: ['s', 'x'] },
     { type: 'spell', words: ['sẻ', 'xe'] },
     sound('s', ['sóc', 'sò', 'sổ', 'xô', 'xe', 'xương']),
     sound('x', ['xô', 'xe', 'xương', 'sóc', 'sò', 'sách']),
     { type: 'findLetter', targets: ['s', 'x'], others: ['r', 'ch', 'tr', 't', 'th', 'k', 'a', 'e', 'o'] },
-    { type: 'pick', mode: 'read', words: ['sẻ', 'sổ', 'xô', 'xe ca'] },
-    { type: 'read', lines: ['Xe ca ở bờ hồ.', 'Sẻ ở nhà bà.', 'Bi có sổ, có xô.'] },
-    { type: 'trace', items: ['s', 'sẻ', 'x', 'xe ca'] },
+    { type: 'pick', mode: 'read', words: ['sẻ', 'sổ', 'xô', 'xe đò'] },
+    { type: 'read', lines: ['Xe đò ở bờ hồ.', 'Sẻ ở nhà bà.', 'Bi có sổ, có xô.'] },
+    { type: 'trace', items: ['s', 'sẻ', 'x', 'xe đò'] },
   ]),
   lesson('bai-26', 'story', 'Bài 26: Kiến và bồ câu', '📖', {}, [{ type: 'story', story: storyAntDove }]),
   lesson('bai-27', 'review', 'Bài 27: Ôn tập', '🔁', {}, [
@@ -180,7 +180,7 @@ export const WORLD2: Lesson[] = [
     vowel('ưa', ['ngựa', 'sữa', 'dưa', 'mưa', 'cua', 'rùa']),
     { type: 'findLetter', targets: ['ua', 'ưa'], others: ['u', 'ư', 'ia', 'a', 'o', 'e', 'i', 'ơ', 'ô'] },
     { type: 'pick', mode: 'read', words: ['cua', 'rùa', 'ngựa', 'dưa'] },
-    { type: 'read', lines: ['Bé Lê có quả dưa.', 'Mẹ mua cà chua.', 'Cua ở bờ hồ.', 'Bà mua sữa cho bé.'] },
+    { type: 'read', lines: ['Bé Lê có dưa.', 'Mẹ mua cà chua.', 'Cua ở bờ hồ.', 'Bà mua sữa cho bé.'] },
     { type: 'trace', items: ['ua', 'cua', 'ưa', 'ngựa'] },
   ]),
 ];
