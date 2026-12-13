@@ -17,6 +17,63 @@ function fakeSite(files: Record<string, unknown>) {
 
 const VOICES = { default: 'a', sets: [{ id: 'a', label: 'Giọng A' }, { id: 'b', label: 'Giọng B', note: 'thử' }] };
 
+/** A fake speechSynthesis with the given voices; returns what was spoken. */
+function fakeSpeech(voices: { lang: string }[]) {
+  const spoken: string[] = [];
+  vi.stubGlobal('SpeechSynthesisUtterance', class {
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    lang = '';
+    voice: unknown = null;
+    rate = 1;
+    pitch = 1;
+    constructor(public text: string) {}
+  });
+  vi.stubGlobal('speechSynthesis', {
+    getVoices: () => voices,
+    speak: (u: { text: string; onend: (() => void) | null }) => {
+      spoken.push(u.text);
+      u.onend?.();
+    },
+    cancel: () => {},
+    addEventListener: () => {},
+  });
+  return spoken;
+}
+
+describe('device voice fallback (a line with no clip)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('stays silent when the device has no Vietnamese voice, so no English voice reads Vietnamese', async () => {
+    const spoken = fakeSpeech([{ lang: 'en-US' }]);
+    const b = new BrowserAudio('/');
+    await b.play('Con lau xong một mảnh bùn rồi nè!');
+    expect(spoken).toEqual([]);
+  });
+
+  it('uses the device voice when it has a Vietnamese voice', async () => {
+    const spoken = fakeSpeech([{ lang: 'en-US' }, { lang: 'vi-VN' }]);
+    const b = new BrowserAudio('/');
+    await b.play('Giỏi quá!');
+    expect(spoken).toEqual(['Giỏi quá!']);
+  });
+
+  it('speaks with the device voice when the parent chose it on purpose, even without a Vietnamese voice', async () => {
+    const spoken = fakeSpeech([{ lang: 'en-US' }]);
+    const b = new BrowserAudio('/');
+    b.setChoice(DEVICE_VOICE);
+    await b.play('Giỏi quá!');
+    expect(spoken).toEqual(['Giỏi quá!']);
+  });
+
+  it('the "listen" button of the device voice always speaks', async () => {
+    const spoken = fakeSpeech([{ lang: 'en-US' }]);
+    const b = new BrowserAudio('/');
+    await b.preview(DEVICE_VOICE, 'cá');
+    expect(spoken).toEqual(['cá']);
+  });
+});
+
 describe('voice sets', () => {
   afterEach(() => vi.unstubAllGlobals());
 
