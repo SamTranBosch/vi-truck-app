@@ -4,6 +4,7 @@ import type { Activity, Lesson } from './types';
 
 export const NUMBER_SAY: Record<string, string> = {
   '0': 'không', '1': 'một', '2': 'hai', '3': 'ba', '4': 'bốn', '5': 'năm',
+  '6': 'sáu', '7': 'bảy', '8': 'tám', '9': 'chín',
 };
 
 /** What the voice says when a single letter (or number) is tapped. */

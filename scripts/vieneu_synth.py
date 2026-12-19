@@ -10,6 +10,8 @@ The model (a few hundred MB) is downloaded from Hugging Face on the first run.
 Methods (single sounds and words are where small TTS models are weakest: they rush, clip or add noise):
   plain    the text as it is.
   pad      short texts get a full stop and a little silence before and after, and are spoken more slowly.
+  context  (any method) a job flagged "context" in jobs.json (a bare letter such as "i", or an English look-alike such as "in")
+           is always cut out of a carrier phrase: alone, the model reads it as English ("i" -> "ai").
   carrier  short texts are spoken inside a carrier phrase ("Đọc là: cờ.") so the voice keeps a stable rhythm and
            tone; the target word is then cut out by finding the pause before it. When no clean cut is found the
            clip falls back to the pad method (the log says so).
@@ -44,6 +46,8 @@ if args.voice not in names:
     sys.exit(1)
 
 CARRIER = "Đọc là: {}."
+# tried in turn for a clip flagged "context" when the first carrier gives no clean cut
+CARRIERS = [CARRIER, "Con đọc là: {}.", "Chữ này đọc là: {}."]
 TRIM = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05"
 
 
@@ -98,6 +102,7 @@ def voiced_segments(wav):
 
 failed = 0
 fallbacks = 0
+unsafe = []  # context clips that fell back to the bare text: the model may have read them in English
 short_tempo = args.short_tempo if args.short_tempo is not None else args.tempo
 for i, job in enumerate(jobs, 1):
     # "say" (optional) is the corrected spelling from scripts/pronunciation.json; the clip file name comes from "out"
@@ -110,14 +115,21 @@ for i, job in enumerate(jobs, 1):
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
         with tempfile.TemporaryDirectory() as tmp:
             wav = os.path.join(tmp, "clip.wav")
-            if args.method == "carrier" and short:
-                audio = tts.infer(CARRIER.format(text), voice=args.voice)
-                sf.write(wav, audio, tts.sample_rate)
-                segs = voiced_segments(wav)
-                last = segs[-1] if segs else None
-                if last and len(segs) >= 2 and 0.12 <= last[1] - last[0] <= 1.6:
+            if (args.method == "carrier" or job.get("context")) and short:
+                last = None
+                for carrier in (CARRIERS if job.get("context") else CARRIERS[:1]):
+                    audio = tts.infer(carrier.format(text), voice=args.voice)
+                    sf.write(wav, audio, tts.sample_rate)
+                    segs = voiced_segments(wav)
+                    last = segs[-1] if segs else None
+                    if last and len(segs) >= 2 and 0.12 <= last[1] - last[0] <= 1.6:
+                        break
+                    last = None
+                if last:
                     encode(wav, out, tempo, pad=True, start=max(0.0, last[0] - 0.04), end=last[1] + 0.10)
                 else:
+                    if job.get("context"):
+                        unsafe.append(text)
                     fallbacks += 1
                     how = "carrier->pad"
                     audio = tts.infer(text if re.search(r"[.!?]$", text) else text + ".", voice=args.voice)
@@ -138,4 +150,6 @@ for i, job in enumerate(jobs, 1):
         print(f"[{i}/{len(jobs)}] FAILED \"{text}\": {e}", file=sys.stderr, flush=True)
 
 print(f"done, {failed} failed, {fallbacks} carrier clips fell back to pad", flush=True)
+if unsafe:
+    print(f"LISTEN to these {len(unsafe)} clips: no clean cut, so they were spoken bare and may sound English: {unsafe}", flush=True)
 sys.exit(2 if failed else 0)
