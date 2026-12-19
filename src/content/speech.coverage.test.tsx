@@ -78,3 +78,13 @@ describe('every spoken text has a clip to be made', () => {
     });
   }
 });
+
+describe('nothing is spoken in a form the voice model reads as English', () => {
+  const texts = collectSpeech(ALL_LESSONS);
+  it('has no digits (they get a Vietnamese name: "6" -> "sáu")', () => {
+    expect(texts.filter((t) => /\d/.test(t))).toEqual([]);
+  });
+  it('has no letter that Vietnamese does not have (f, j, w, z) said bare', () => {
+    expect(texts.filter((t) => /^[fjwz]$/i.test(t))).toEqual([]);
+  });
+});

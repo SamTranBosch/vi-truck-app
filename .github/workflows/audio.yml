@@ -24,9 +24,13 @@ on:
         options: [sets, samples, all]
         default: sets
       force:
-        description: Regenerate clips that already exist (mode all)
+        description: Regenerate clips that already exist (modes all and sets)
         type: boolean
         default: false
+      only:
+        description: 'Only these texts, separated by commas (e.g. "i,a,e,sáu"). Use with force to redo just a few clips.'
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -70,12 +74,14 @@ jobs:
         # stop after 70 min and still save what was made (the next step runs anyway)
         timeout-minutes: 70
         continue-on-error: true
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
           FORCE=""; if [ "${{ inputs.force }}" = "true" ]; then FORCE="--force"; fi
           if [ "${{ inputs.mode }}" = "sets" ]; then
-            npm run audio:gen -- --provider vieneu --sets "${{ inputs.voice }}" $FORCE
+            npm run audio:gen -- --provider vieneu --sets "${{ inputs.voice }}" $FORCE ${ONLY:+--only "$ONLY"}
           else
-            npm run audio:gen -- --provider "${{ inputs.provider }}" --voice "${{ inputs.voice }}" $FORCE
+            npm run audio:gen -- --provider "${{ inputs.provider }}" --voice "${{ inputs.voice }}" $FORCE ${ONLY:+--only "$ONLY"}
           fi
       - name: Commit clips and redeploy
         # also after a partial run (rate limit): keep the clips that worked, run again later for the rest
