@@ -52,7 +52,7 @@ function activitySpeech(a: Activity): string[] {
     case 'hunt':
       return [a.kind === 'sound' ? soundPrompt(a.target) : tonePrompt(a.tone), ...a.words];
     case 'findLetter':
-      return [PHRASES.findLetter(a.targets), ...[...a.targets, ...a.others].map(letterSay)];
+      return [PHRASES.findLetter(a.targets.map(letterSay)), ...[...a.targets, ...a.others].map(letterSay)];
     case 'trace':
       return a.items.map(traceSay);
     case 'pick':
