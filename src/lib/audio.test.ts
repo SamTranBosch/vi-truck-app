@@ -138,3 +138,19 @@ describe('voice sets', () => {
     expect(progress).toHaveLength(3);
   });
 });
+
+describe('audioKey for long lines', () => {
+  const long = 'Ông lão đi vô rừng, nghe tiếng kêu khẽ bên bờ nước. Ông thấy một chú sếu nhỏ bị thương.';
+
+  it('keeps "<key>.mp3" within the 255-character file name limit', () => {
+    expect(`${audioKey(long)}.mp3`.length).toBeLessThanOrEqual(255);
+  });
+
+  it('still gives different long lines different keys', () => {
+    expect(audioKey(`${long} a`)).not.toBe(audioKey(`${long} b`));
+  });
+
+  it('leaves short keys as they were', () => {
+    expect(audioKey('cá')).toBe('63_e1');
+  });
+});
