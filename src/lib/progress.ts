@@ -1,4 +1,4 @@
-import { get, set } from 'idb-keyval';
+import { del, get, set } from 'idb-keyval';
 
 export interface Progress {
   version: 1;
@@ -15,12 +15,16 @@ export interface Progress {
   resume: { id: string; step: number } | null;
   /** teacher voice: a voice set id, 'device' (the phone's own voice) or null = the default set */
   voice: string | null;
+  /** last "start over" or "restore": lessons finished before it do not come back from another device */
+  resetAt: number;
+  /** last change on any device; the newest copy decides the settings when two devices differ */
+  updatedAt: number;
 }
 
 export const STORAGE_KEY = 'xe-hoc-chu:progress';
 
 export function emptyProgress(): Progress {
-  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null };
+  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null, resetAt: 0, updatedAt: 0 };
 }
 
 /** Accepts anything and returns a valid Progress, or null when the shape is wrong. */
@@ -49,7 +53,11 @@ export function parseProgress(raw: unknown): Progress | null {
   // anyone who already finished a lesson has seen the welcome screen
   const welcomed = d.welcomed === true || Object.keys(completed).length > 0;
   const voice = typeof d.voice === 'string' && /^[a-z0-9-]{1,60}$/.test(d.voice) ? d.voice : null;
-  return { version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice };
+  const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : 0);
+  return {
+    version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice,
+    resetAt: time(d.resetAt), updatedAt: time(d.updatedAt),
+  };
 }
 
 export function exportProgress(p: Progress): string {
@@ -59,35 +67,54 @@ export function exportProgress(p: Progress): string {
 // IndexedDB first (survives better on iOS), localStorage next, memory last.
 const memory = new Map<string, unknown>();
 
-async function read(): Promise<unknown> {
+/** Each account has its own copy on the device; without an account the original key is used. */
+const keyFor = (uid?: string) => (uid ? `${STORAGE_KEY}:${uid}` : STORAGE_KEY);
+
+async function read(key: string): Promise<unknown> {
   try {
-    const v = await get(STORAGE_KEY);
+    const v = await get(key);
     if (v !== undefined) return v;
   } catch {
     /* IndexedDB unavailable */
   }
   try {
-    const s = window.localStorage.getItem(STORAGE_KEY);
+    const s = window.localStorage.getItem(key);
     if (s) return s;
   } catch {
     /* localStorage unavailable */
   }
-  return memory.get(STORAGE_KEY);
+  return memory.get(key);
 }
 
-export async function loadProgress(): Promise<Progress> {
-  return parseProgress(await read()) ?? emptyProgress();
+export async function loadProgress(uid?: string): Promise<Progress> {
+  return parseProgress(await read(keyFor(uid))) ?? emptyProgress();
 }
 
-export async function saveProgress(p: Progress): Promise<void> {
-  memory.set(STORAGE_KEY, p);
+export async function saveProgress(p: Progress, uid?: string): Promise<void> {
+  const key = keyFor(uid);
+  memory.set(key, p);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+    window.localStorage.setItem(key, JSON.stringify(p));
   } catch {
     /* ignore */
   }
   try {
-    await set(STORAGE_KEY, p);
+    await set(key, p);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Forget the progress saved without an account (after it was moved into one). */
+export async function clearDeviceProgress(): Promise<void> {
+  memory.delete(STORAGE_KEY);
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+  try {
+    await del(STORAGE_KEY);
   } catch {
     /* ignore */
   }
