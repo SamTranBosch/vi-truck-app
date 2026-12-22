@@ -72,7 +72,7 @@ export const WORLD6: Lesson[] = [
     rhyme('âc', ['bậc thang', 'nhấc lên', 'gấc', 'vầng trăng', 'ngẩng lên', 'nhà tầng']),
     { type: 'findLetter', targets: ['âng', 'âc'], others: others('âng', 'âc') },
     { type: 'pick', mode: 'read', words: ['nhà tầng', 'gấc', 'vầng trăng', 'bậc thang'] },
-    { type: 'read', lines: ['Nhà bà có bậc thang.', 'Vầng trăng sáng ở bờ hồ.', 'Mẹ có gấc.', 'Bé ngẩng lên nhìn nhà tầng.'] },
+    { type: 'read', lines: ['Nhà bà có bậc thang.', 'Vầng trăng sáng ở bờ hồ.', 'Má có gấc.', 'Bé ngẩng lên nhìn nhà tầng.'] },
     { type: 'trace', items: ['âng', 'nhà tầng', 'âc', 'gấc'] },
   ]),
   lesson('bai-80', 'story', 'Bài 80: Hàng xóm', '📖', {}, [{ type: 'story', story: storyNeighbours }]),
@@ -85,10 +85,10 @@ export const WORLD6: Lesson[] = [
     { type: 'meet', words: ['xà beng', 'béc giê'], marks: ['eng', 'ec'] },
     { type: 'spell', words: ['eng', 'beng', 'ec', 'téc'] },
     rhyme('eng', ['xà beng', 'xẻng', 'gõ kẻng', 'xe téc', 'béc giê', 'lợn']),
-    rhyme('ec', ['xe téc', 'béc giê', 'lợn eng éc', 'xà beng', 'xẻng', 'gõ kẻng']),
+    rhyme('ec', ['xe téc', 'béc giê', 'heo eng éc', 'xà beng', 'xẻng', 'gõ kẻng']),
     { type: 'findLetter', targets: ['eng', 'ec'], others: others('eng', 'ec') },
     { type: 'pick', mode: 'read', words: ['xà beng', 'xẻng', 'xe téc', 'béc giê'] },
-    { type: 'read', lines: ['Bố có xà beng.', 'Bé Lê có xẻng.', 'Xe téc ở bờ hồ.', 'Béc giê ở nhà bà.'] },
+    { type: 'read', lines: ['Ba có xà beng.', 'Bé Lê có xẻng.', 'Xe téc ở bờ hồ.', 'Béc giê ở nhà bà.'] },
     { type: 'trace', items: ['eng', 'xà beng', 'ec', 'xe téc'] },
   ]),
   lesson('bai-83', 'letters', 'Bài 83: iêng – yêng – iêc', 'iêng', { letters: ['iêng', 'yêng', 'iêc'] }, [
@@ -134,7 +134,7 @@ export const WORLD6: Lesson[] = [
     rhyme('uc', ['cá nục', 'khóm trúc', 'xúc đất', 'cúc', 'thùng rác', 'bông súng']),
     { type: 'findLetter', targets: ['ung', 'uc'], others: others('ung', 'uc') },
     { type: 'pick', mode: 'read', words: ['sung', 'cúc', 'thùng rác', 'bông súng'] },
-    { type: 'read', lines: ['Bà có bông cúc.', 'Mẹ mua sung.', 'Bé bỏ rác ở thùng.', 'Xe xúc đất ở bờ hồ.'] },
+    { type: 'read', lines: ['Bà có bông cúc.', 'Má mua sung.', 'Bé bỏ rác ở thùng.', 'Xe xúc đất ở bờ hồ.'] },
     { type: 'trace', items: ['ung', 'sung', 'uc', 'cúc'] },
   ]),
   lesson('bai-89', 'letters', 'Bài 89: ưng – ưc', 'ưng ưc', { letters: ['ưng', 'ưc'] }, [
@@ -144,7 +144,7 @@ export const WORLD6: Lesson[] = [
     rhyme('ưc', ['thức đêm', 'lực sĩ', 'cá mực', 'chim ưng', 'trứng', 'gừng']),
     { type: 'findLetter', targets: ['ưng', 'ưc'], others: others('ưng', 'ưc') },
     { type: 'pick', mode: 'read', words: ['lưng', 'cá mực', 'trứng', 'rừng'] },
-    { type: 'read', lines: ['Bé có trứng gà.', 'Mẹ có củ gừng.', 'Rừng ở gần nhà bà.', 'Cá mực ở biển.'] },
+    { type: 'read', lines: ['Bé có trứng gà.', 'Má có củ gừng.', 'Rừng ở gần nhà bà.', 'Cá mực ở biển.'] },
     { type: 'trace', items: ['ưng', 'lưng', 'ưc', 'cá mực'] },
   ]),
   lesson('bai-90', 'letters', 'Bài 90: uông – uôc', 'uông', { letters: ['uông', 'uôc'] }, [
@@ -154,7 +154,7 @@ export const WORLD6: Lesson[] = [
     rhyme('uôc', ['thuốc', 'guốc', 'buộc', 'xuống', 'luống', 'buồng']),
     { type: 'findLetter', targets: ['uông', 'uôc'], others: others('uông', 'uôc') },
     { type: 'pick', mode: 'read', words: ['chuông', 'đuốc', 'thuốc', 'buồng'] },
-    { type: 'read', lines: ['Bé uống thuốc.', 'Bà có chuông.', 'Bé xuống sân.', 'Bố có đuốc.'] },
+    { type: 'read', lines: ['Bé uống thuốc.', 'Bà có chuông.', 'Bé xuống sân.', 'Ba có đuốc.'] },
     { type: 'trace', items: ['uông', 'chuông', 'uôc', 'đuốc'] },
   ]),
   lesson('bai-91', 'letters', 'Bài 91: ương – ươc', 'ương', { letters: ['ương', 'ươc'] }, [

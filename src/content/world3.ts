@@ -9,7 +9,7 @@ import type { Activity, Lesson, LessonKind, Story } from './types';
 
 const storyKids: Story = {
   id: 'de-con-nghe-loi-me',
-  title: 'Dê con nghe lời mẹ',
+  title: 'Dê con nghe lời má',
   scenes: [
     { emoji: '🐐🧺', text: 'Dê má đi chợ. Trước khi đi, dê má dặn đàn dê con: Hổng được mở cửa cho người lạ.' },
     { emoji: '🐺🚪', text: 'Dê má vừa đi khỏi, chó sói tới gõ cửa. Giọng sói nghe khàn khàn.' },
@@ -34,7 +34,7 @@ const storyRabbit: Story = {
 
 const storyPigs: Story = {
   id: 'ba-chu-lon-con',
-  title: 'Ba chú lợn con',
+  title: 'Ba chú heo con',
   scenes: [
     { emoji: '🐷🐷🐷', text: 'Ba chú heo con đã lớn. Má biểu các con ra ở riêng, mỗi chú tự cất một căn nhà.' },
     { emoji: '🌾🪵🧱', text: 'Chú heo anh cất nhà bằng rơm. Chú heo thứ hai cất nhà bằng gỗ. Chú heo út cất nhà bằng gạch.' },
@@ -58,7 +58,7 @@ const VAN = ['am', 'ap', 'ăm', 'ăp', 'âm', 'âp', 'em', 'ep', 'êm', 'êp', '
 const others = (...not: string[]) => VAN.filter((v) => !not.includes(v)).slice(0, 9);
 
 export const WORLD3: Lesson[] = [
-  lesson('bai-32', 'story', 'Bài 32: Dê con nghe lời mẹ', '📖', {}, [{ type: 'story', story: storyKids }]),
+  lesson('bai-32', 'story', 'Bài 32: Dê con nghe lời má', '📖', {}, [{ type: 'story', story: storyKids }]),
   lesson('bai-33', 'review', 'Bài 33: Ôn tập', '🔁', {}, [
     {
       type: 'combine',
@@ -93,7 +93,7 @@ export const WORLD3: Lesson[] = [
     rhyme('ap', ['tháp rùa', 'múa sạp', 'sáp nẻ', 'khám', 'trám', 'vạm vỡ']),
     { type: 'findLetter', targets: ['am', 'ap'], others: others('am', 'ap') },
     { type: 'pick', mode: 'read', words: ['cam', 'xe đạp', 'khám', 'sáp nẻ'] },
-    { type: 'read', lines: ['Bé Lam đạp xe.', 'Mẹ có cam.', 'Cả nhà ra bờ hồ.', 'Bố chỉ Tháp Rùa.'] },
+    { type: 'read', lines: ['Bé Lam đạp xe.', 'Má có cam.', 'Cả nhà ra bờ hồ.', 'Ba chỉ Tháp Rùa.'] },
     { type: 'trace', items: ['am', 'cam', 'ap', 'xe đạp'] },
   ]),
   lesson('bai-37', 'letters', 'Bài 37: ăm – ăp', 'ăm ăp', { letters: ['ăm', 'ăp'] }, [
@@ -103,7 +103,7 @@ export const WORLD3: Lesson[] = [
     rhyme('ăp', ['thắp', 'bắp', 'gắp', 'tằm', 'tắm', 'nằm']),
     { type: 'findLetter', targets: ['ăm', 'ăp'], others: others('ăm', 'ăp') },
     { type: 'pick', mode: 'read', words: ['chăm chỉ', 'cặp da', 'tắm', 'gắp'] },
-    { type: 'read', lines: ['Bé Chi chăm chỉ.', 'Bà bị cảm, mẹ chăm bà.', 'Bố pha sữa cho bà.', 'Bé gắp cá cho bà.'] },
+    { type: 'read', lines: ['Bé Chi chăm chỉ.', 'Bà bị cảm, má chăm bà.', 'Ba pha sữa cho bà.', 'Bé gắp cá cho bà.'] },
     { type: 'trace', items: ['ăm', 'chăm chỉ', 'ăp', 'cặp da'] },
   ]),
   lesson('bai-38', 'story', 'Bài 38: Chú thỏ thông minh', '📖', {}, [{ type: 'story', story: storyRabbit }]),
@@ -119,7 +119,7 @@ export const WORLD3: Lesson[] = [
     rhyme('âp', ['tập múa', 'cá mập', 'cấp cứu', 'nấm', 'mầm', 'sâm cầm']),
     { type: 'findLetter', targets: ['âm', 'âp'], others: others('âm', 'âp') },
     { type: 'pick', mode: 'read', words: ['nấm', 'mầm', 'cá mập', 'tập múa'] },
-    { type: 'read', lines: ['Bé Lê mê ti vi.', 'Ti vi có cá mập.', 'Bé Lê sợ, bé la.', 'Có mẹ, bé Lê chả sợ.'] },
+    { type: 'read', lines: ['Bé Lê mê ti vi.', 'Ti vi có cá mập.', 'Bé Lê sợ, bé la.', 'Có má, bé Lê chả sợ.'] },
     { type: 'trace', items: ['âm', 'củ sâm', 'âp', 'cá mập'] },
   ]),
   lesson('bai-41', 'letters', 'Bài 41: em – ep', 'em ep', { letters: ['em', 'ep'] }, [
@@ -129,7 +129,7 @@ export const WORLD3: Lesson[] = [
     rhyme('ep', ['lễ phép', 'cá chép', 'đường hẹp', 'tem thư', 'xem ti vi', 'rèm']),
     { type: 'findLetter', targets: ['em', 'ep'], others: others('em', 'ep') },
     { type: 'pick', mode: 'read', words: ['kem', 'dép', 'xem ti vi', 'tem thư'] },
-    { type: 'read', lines: ['Bé Hà có kem.', 'Bố mua dép cho bé.', 'Bé xem ti vi.', 'Bé Lê lễ phép.'] },
+    { type: 'read', lines: ['Bé Hà có kem.', 'Ba mua dép cho bé.', 'Bé xem ti vi.', 'Bé Lê lễ phép.'] },
     { type: 'trace', items: ['em', 'kem', 'ep', 'dép'] },
   ]),
   lesson('bai-42', 'letters', 'Bài 42: êm – êp', 'êm êp', { letters: ['êm', 'êp'] }, [
@@ -139,7 +139,7 @@ export const WORLD3: Lesson[] = [
     rhyme('êp', ['nếp', 'xếp', 'bếp lửa', 'nệm', 'nếm', 'mềm']),
     { type: 'findLetter', targets: ['êm', 'êp'], others: others('êm', 'êp') },
     { type: 'pick', mode: 'read', words: ['đêm', 'bếp lửa', 'nếp', 'xếp'] },
-    { type: 'read', lines: ['Đêm ở quê là êm ả.', 'Bếp lửa ở nhà bà.', 'Mẹ nếm cá kho.', 'Bé xếp đồ.'] },
+    { type: 'read', lines: ['Đêm ở quê là êm ả.', 'Bếp lửa ở nhà bà.', 'Má nếm cá kho.', 'Bé xếp đồ.'] },
     { type: 'trace', items: ['êm', 'đêm', 'êp', 'bếp lửa'] },
   ]),
   lesson('bai-43', 'letters', 'Bài 43: im – ip', 'im ip', { letters: ['im', 'ip'] }, [
@@ -149,12 +149,12 @@ export const WORLD3: Lesson[] = [
     rhyme('ip', ['kịp', 'nhíp', 'bìm bịp', 'nhím', 'cà tím', 'kìm']),
     { type: 'findLetter', targets: ['im', 'ip'], others: others('im', 'ip') },
     { type: 'pick', mode: 'read', words: ['chim', 'cà tím', 'kìm', 'nhím'] },
-    { type: 'read', lines: ['Bé Hà có cà tím.', 'Chim sẻ ở bờ hồ.', 'Bé chỉ nhím cho bà.', 'Mẹ có kìm, có nhíp.'] },
+    { type: 'read', lines: ['Bé Hà có cà tím.', 'Chim sẻ ở bờ hồ.', 'Bé chỉ nhím cho bà.', 'Má có kìm, có nhíp.'] },
     { type: 'trace', items: ['im', 'chim', 'ip', 'kịp'] },
   ]),
-  lesson('bai-44', 'story', 'Bài 44: Ba chú lợn con', '📖', {}, [{ type: 'story', story: storyPigs }]),
+  lesson('bai-44', 'story', 'Bài 44: Ba chú heo con', '📖', {}, [{ type: 'story', story: storyPigs }]),
   lesson('bai-45', 'review', 'Bài 45: Ôn tập', '🔁', {}, [
-    { type: 'read', lines: ['Đêm ở quê êm ả.', 'Bé nằm nệm êm.', 'Mẹ xếp đồ cho bé.', 'Bà ủ ấm cho bé.'] },
+    { type: 'read', lines: ['Đêm ở quê êm ả.', 'Bé nằm nệm êm.', 'Má xếp đồ cho bé.', 'Bà ủ ấm cho bé.'] },
     { type: 'findLetter', targets: ['em', 'êm'], others: ['am', 'ăm', 'âm', 'im', 'ep', 'êp', 'ip', 'om', 'op'] },
     { type: 'pick', mode: 'read', words: ['kem', 'đêm', 'nhím', 'dép'] },
   ]),
@@ -165,7 +165,7 @@ export const WORLD3: Lesson[] = [
     rhyme('iêp', ['tấm liếp', 'diếp cá', 'tấm thiệp', 'dừa xiêm', 'múa kiếm', 'kim tiêm']),
     { type: 'findLetter', targets: ['iêm', 'iêp'], others: others('iêm', 'iêp') },
     { type: 'pick', mode: 'read', words: ['diêm', 'tấm thiệp', 'kim tiêm', 'dừa xiêm'] },
-    { type: 'read', lines: ['Bé Lê có tấm thiệp.', 'Bà có dừa xiêm.', 'Bé Hà mê múa kiếm.', 'Mẹ để diêm ở bếp.'] },
+    { type: 'read', lines: ['Bé Lê có tấm thiệp.', 'Bà có dừa xiêm.', 'Bé Hà mê múa kiếm.', 'Má để diêm ở bếp.'] },
     { type: 'trace', items: ['iêm', 'diêm', 'iêp', 'tấm thiệp'] },
   ]),
   lesson('bai-47', 'letters', 'Bài 47: om – op', 'om op', { letters: ['om', 'op'] }, [

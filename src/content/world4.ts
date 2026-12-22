@@ -65,7 +65,7 @@ export const WORLD4: Lesson[] = [
     rhyme('ôp', ['lốp xe', 'tốp ca', 'hộp sữa', 'cốm', 'đồ gốm', 'tôm']),
     { type: 'findLetter', targets: ['ôm', 'ôp'], others: others('ôm', 'ôp') },
     { type: 'pick', mode: 'read', words: ['tôm', 'hộp sữa', 'lốp xe', 'đồ gốm'] },
-    { type: 'read', lines: ['Mẹ mua tôm cho bé.', 'Bà có hộp sữa.', 'Bố có đồ gốm.', 'Bé Mi mê hộp sữa.'] },
+    { type: 'read', lines: ['Má mua tôm cho bé.', 'Bà có hộp sữa.', 'Ba có đồ gốm.', 'Bé Mi mê hộp sữa.'] },
     { type: 'trace', items: ['ôm', 'tôm', 'ôp', 'hộp sữa'] },
   ]),
   lesson('bai-49', 'letters', 'Bài 49: ơm – ơp', 'ơm ơp', { letters: ['ơm', 'ơp'] }, [
@@ -75,7 +75,7 @@ export const WORLD4: Lesson[] = [
     rhyme('ơp', ['lớp', 'đớp cá', 'lợp nhà', 'bơm', 'bờm ngựa', 'nơm']),
     { type: 'findLetter', targets: ['ơm', 'ơp'], others: others('ơm', 'ơp') },
     { type: 'pick', mode: 'read', words: ['cơm', 'tia chớp', 'bơm', 'lớp'] },
-    { type: 'read', lines: ['Bé Hà có cơm.', 'Bố bơm xe đạp.', 'Có tia chớp, bé sợ.', 'Bé Lê đi lớp.'] },
+    { type: 'read', lines: ['Bé Hà có cơm.', 'Ba bơm xe đạp.', 'Có tia chớp, bé sợ.', 'Bé Lê đi lớp.'] },
     { type: 'trace', items: ['ơm', 'cơm', 'ơp', 'tia chớp'] },
   ]),
   lesson('bai-50', 'story', 'Bài 50: Vịt và sơn ca', '📖', {}, [{ type: 'story', story: storyDuckLark }]),
@@ -108,7 +108,7 @@ export const WORLD4: Lesson[] = [
     rhyme('um', ['sum họp', 'um tùm', 'chùm nho', 'buồm', 'muỗm', 'nhuộm']),
     { type: 'findLetter', targets: ['uôm', 'um'], others: others('um', 'up').filter((v) => v !== 'um') },
     { type: 'pick', mode: 'read', words: ['buồm', 'muỗm', 'sum họp', 'um tùm'] },
-    { type: 'read', lines: ['Bà có muỗm.', 'Cả nhà sum họp.', 'Bố nhuộm mũ cho bé.', 'Bé xem buồm ở hồ.'] },
+    { type: 'read', lines: ['Bà có muỗm.', 'Cả nhà sum họp.', 'Ba nhuộm mũ cho bé.', 'Bé xem buồm ở hồ.'] },
     { type: 'trace', items: ['uôm', 'buồm', 'muỗm'] },
   ]),
   lesson('bai-54', 'letters', 'Bài 54: ươm – ươp', 'ươm', { letters: ['ươm', 'ươp'] }, [
@@ -118,7 +118,7 @@ export const WORLD4: Lesson[] = [
     rhyme('ươp', ['mướp', 'ướp cá', 'tướp', 'gươm', 'cườm', 'chùm nho']),
     { type: 'findLetter', targets: ['ươm', 'ươp'], others: others('ươm', 'ươp') },
     { type: 'pick', mode: 'read', words: ['bươm bướm', 'mướp', 'gươm', 'cườm'] },
-    { type: 'read', lines: ['Bé Hà có cườm.', 'Bố có gươm gỗ.', 'Mẹ ướp cá.', 'Bươm bướm ở bờ hồ.'] },
+    { type: 'read', lines: ['Bé Hà có cườm.', 'Ba có gươm gỗ.', 'Má ướp cá.', 'Bươm bướm ở bờ hồ.'] },
     { type: 'trace', items: ['ươm', 'gươm', 'ươp', 'mướp'] },
   ]),
   lesson('bai-55', 'letters', 'Bài 55: an – at', 'an at', { letters: ['an', 'at'] }, [
@@ -128,7 +128,7 @@ export const WORLD4: Lesson[] = [
     rhyme('at', ['bát', 'hạt đậu', 'nhà hát', 'nhãn', 'thợ hàn', 'ngan']),
     { type: 'findLetter', targets: ['an', 'at'], others: others('an', 'at') },
     { type: 'pick', mode: 'read', words: ['bàn', 'nhà hát', 'nhãn', 'bát'] },
-    { type: 'read', lines: ['Bà có bàn gỗ.', 'Cả nhà đi nhà hát.', 'Mẹ để bát ở bàn.', 'Bé Hà có nhãn.'] },
+    { type: 'read', lines: ['Bà có bàn gỗ.', 'Cả nhà đi nhà hát.', 'Má để chén ở bàn.', 'Bé Hà có nhãn.'] },
     { type: 'trace', items: ['an', 'bàn', 'at', 'nhà hát'] },
   ]),
   lesson('bai-56', 'story', 'Bài 56: Sói và sóc', '📖', {}, [{ type: 'story', story: storyWolfSquirrel }]),
@@ -144,7 +144,7 @@ export const WORLD4: Lesson[] = [
     rhyme('ăt', ['chim cắt', 'bắt cá', 'mắt', 'củ sắn', 'thợ lặn', 'trăn']),
     { type: 'findLetter', targets: ['ăn', 'ăt'], others: others('ăn', 'ăt') },
     { type: 'pick', mode: 'read', words: ['chăn', 'mắt', 'trăn', 'bắt cá'] },
-    { type: 'read', lines: ['Bà có chăn ấm.', 'Mắt bé Lê to.', 'Bé bắt cá ở hồ.', 'Mẹ chỉ trăn cho bé.'] },
+    { type: 'read', lines: ['Bà có chăn ấm.', 'Mắt bé Lê to.', 'Bé bắt cá ở hồ.', 'Má chỉ trăn cho bé.'] },
     { type: 'trace', items: ['ăn', 'chăn', 'ăt', 'mắt'] },
   ]),
   lesson('bai-59', 'letters', 'Bài 59: ân – ât', 'ân ât', { letters: ['ân', 'ât'] }, [
@@ -154,7 +154,7 @@ export const WORLD4: Lesson[] = [
     rhyme('ât', ['tất', 'vật', 'mật', 'sân', 'mận', 'cân']),
     { type: 'findLetter', targets: ['ân', 'ât'], others: others('ân', 'ât') },
     { type: 'pick', mode: 'read', words: ['cân', 'vật', 'tất', 'mận'] },
-    { type: 'read', lines: ['Bà có mận.', 'Bé Hà có tất ấm.', 'Mẹ cân mận cho bà.', 'Bé xem vật ở sân.'] },
+    { type: 'read', lines: ['Bà có mận.', 'Bé Hà có tất ấm.', 'Má cân mận cho bà.', 'Bé xem vật ở sân.'] },
     { type: 'trace', items: ['ân', 'cân', 'ât', 'vật'] },
   ]),
   lesson('bai-60', 'letters', 'Bài 60: en – et', 'en et', { letters: ['en', 'et'] }, [
@@ -164,7 +164,7 @@ export const WORLD4: Lesson[] = [
     rhyme('et', ['quét', 'hét', 'vẹt', 'khen', 'rèn', 'đèn']),
     { type: 'findLetter', targets: ['en', 'et'], others: others('en', 'et') },
     { type: 'pick', mode: 'read', words: ['xe ben', 'vẹt', 'đèn', 'quét'] },
-    { type: 'read', lines: ['Bé Hà khen mẹ.', 'Mẹ quét nhà.', 'Đèn ở nhà bà.', 'Vẹt hét to.'] },
+    { type: 'read', lines: ['Bé Hà khen má.', 'Má quét nhà.', 'Đèn ở nhà bà.', 'Vẹt hét to.'] },
     { type: 'trace', items: ['en', 'xe ben', 'et', 'vẹt'] },
   ]),
   lesson('bai-61', 'letters', 'Bài 61: ên – êt', 'ên êt', { letters: ['ên', 'êt'] }, [
