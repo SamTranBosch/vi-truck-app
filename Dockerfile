@@ -6,11 +6,6 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-# Google sign-in settings (public identifiers, not secrets); empty = no accounts
-ARG VITE_FIREBASE_API_KEY=
-ARG VITE_FIREBASE_AUTH_DOMAIN=
-ARG VITE_FIREBASE_PROJECT_ID=
-ARG VITE_FIREBASE_APP_ID=
 # runs the typecheck + production build (also generates the service worker)
 RUN npm run build
 

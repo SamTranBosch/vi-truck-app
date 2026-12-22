@@ -6,3 +6,5 @@ dev-dist
 .DS_Store
 .env
 .env.*
+# public settings, see the file
+!.env.production
