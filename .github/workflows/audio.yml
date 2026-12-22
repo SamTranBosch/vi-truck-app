@@ -57,7 +57,8 @@ jobs:
       - name: Install VieNeu-TTS and ffmpeg
         if: inputs.provider == 'vieneu'
         run: |
-          pip install vieneu soundfile numpy
+          # pinned: tokenizers 1.0 removed Tokenizer.encode (every clip failed), and one version keeps the voice the same
+          pip install vieneu==3.8.7 tokenizers==0.23.3 sea-g2p==0.11.0 soundfile numpy
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
 
       - name: Samples
@@ -70,6 +71,7 @@ jobs:
           path: voice-samples
 
       - name: Generate all clips
+        id: gen
         if: inputs.mode == 'all' || inputs.mode == 'sets'
         # stop after 70 min and still save what was made (the next step runs anyway)
         timeout-minutes: 70
@@ -96,3 +98,9 @@ jobs:
           # pushes made with the workflow token do not trigger other workflows, so start them explicitly
           gh workflow run pages.yml
           gh workflow run docker.yml
+      - name: Report failed clips
+        # the step above continues on error so good clips get saved; the run must still not look successful
+        if: ${{ !cancelled() && steps.gen.outcome == 'failure' }}
+        run: |
+          echo "Some clips were not made. See the 'Generate all clips' log, then run again."
+          exit 1
