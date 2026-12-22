@@ -9,9 +9,21 @@
  * Vietnamese voice the fallback stays silent rather than reading Vietnamese with an English voice.
  */
 
-/** Deterministic file name for a text: hex code points joined by "_" ("cá" -> "63_e1"). */
+/** A file name may have 255 characters; ".mp3" takes 4. */
+const MAX_KEY = 251;
+
+/**
+ * Deterministic file name for a text: hex code points joined by "_" ("cá" -> "63_e1").
+ * A long line would not fit in a file name, so it is cut and ends in a hash of the whole key.
+ */
 export function audioKey(text: string): string {
-  return [...text.trim().normalize('NFC')].map((c) => c.codePointAt(0)!.toString(16)).join('_');
+  const key = [...text.trim().normalize('NFC')].map((c) => c.codePointAt(0)!.toString(16)).join('_');
+  if (key.length <= MAX_KEY) return key;
+  // FNV-1a, 64 bit
+  let hash = 0xcbf29ce484222325n;
+  for (const c of key) hash = BigInt.asUintN(64, (hash ^ BigInt(c.charCodeAt(0))) * 0x100000001b3n);
+  const tail = `_h${hash.toString(16).padStart(16, '0')}`;
+  return key.slice(0, MAX_KEY - tail.length) + tail;
 }
 
 import { getAudioContext } from './ctx';
