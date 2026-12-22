@@ -398,3 +398,10 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .voice-row.chosen { font-weight: 700; }
 .voice-note { font-weight: 400; opacity: 0.75; }
 .voice-test { font-size: 0.85rem; padding: 8px 12px; white-space: nowrap; }
+
+/* sign-in screen and account */
+.google-btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; font-size: 1.15rem; }
+.google-btn:disabled { opacity: 0.6; }
+.signin-note { margin: 0; max-width: 340px; text-align: center; font-weight: 700; }
+.welcome .modal-card p { margin: 0 0 8px; }
+.account { margin-bottom: 16px; }

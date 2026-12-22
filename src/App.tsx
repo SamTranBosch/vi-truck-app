@@ -8,6 +8,7 @@ import { Settings } from './components/Settings';
 import { TruckScene } from './components/TruckScene';
 import { Welcome } from './components/Welcome';
 import { chooseVoice, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
+import type { Account, Backend } from './lib/account';
 import { currentEnv, needsInstallHint } from './lib/install';
 import { setMissListener } from './lib/misses';
 import { duckMusic, setMusicEnabled, startMusic } from './lib/music';
@@ -25,9 +26,24 @@ import {
   type Progress,
 } from './lib/progress';
 
-const HOLD_MS = 1500;
+import { createSync, type Sync, type SyncStatus } from './lib/sync';
 
-export function App() {
+const HOLD_MS = 1500;
+/** signing out waits this long at most for the last upload; what is left stays on the device */
+const SIGN_OUT_WAIT_MS = 4000;
+
+interface Props {
+  /** signed-in account; without one the progress is the device's own, as before accounts */
+  account?: Account;
+  /** null while the online service is loading */
+  backend?: Backend | null;
+  onSignOut?: () => Promise<void>;
+}
+
+export function App({ account, backend = null, onSignOut }: Props = {}) {
+  const uid = account?.uid;
+  const sync = useRef<Sync | null>(null);
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('pending');
   const [progress, setProgress] = useState<Progress | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [justWiped, setJustWiped] = useState<string | null>(null);
@@ -46,7 +62,7 @@ export function App() {
 
   useEffect(() => {
     let alive = true;
-    void loadProgress().then((p) => {
+    void loadProgress(uid).then((p) => {
       if (!alive) return;
       setSoundEnabled(p.soundOn);
       setMusicEnabled(p.soundOn && p.musicOn);
@@ -58,17 +74,42 @@ export function App() {
     return () => {
       alive = false;
       setSpeakingListener(null);
+      setMusicEnabled(false); // signed out: no music on the sign-in screen
     };
-  }, []);
+  }, [uid]);
 
-  const update = useCallback((p: Progress) => {
+  /** Show and save progress as it is. */
+  const adopt = useCallback((p: Progress) => {
     latest.current = p;
     setSoundEnabled(p.soundOn);
     setMusicEnabled(p.soundOn && p.musicOn);
     void chooseVoice(p.voice);
     setProgress(p);
-    void saveProgress(p);
-  }, []);
+    void saveProgress(p, uid);
+  }, [uid]);
+
+  /** A change made here: newer than any other copy, so upload it. */
+  const update = useCallback((p: Progress) => {
+    adopt({ ...p, updatedAt: Math.max(Date.now(), p.updatedAt + 1) });
+    sync.current?.schedule();
+  }, [adopt]);
+
+  const loaded = progress !== null;
+  useEffect(() => {
+    if (!uid || !backend || !loaded) return;
+    const s = createSync({ uid, backend, getLocal: () => latest.current!, apply: adopt, onStatus: setSyncStatus });
+    sync.current = s;
+    void s.flush();
+    return () => {
+      s.stop();
+      sync.current = null;
+    };
+  }, [uid, backend, loaded, adopt]);
+
+  const signOut = async () => {
+    await Promise.race([sync.current?.flush(), new Promise((r) => window.setTimeout(r, SIGN_OUT_WAIT_MS))]);
+    await onSignOut?.();
+  };
 
   /** Change progress from the newest state, also from callbacks that were created earlier. */
   const change = useCallback(
@@ -306,8 +347,11 @@ export function App() {
             setParentOpen(false);
           }}
           onChange={update}
+          account={account}
+          synced={syncStatus === 'synced'}
+          onSignOut={signOut}
           onReset={() => {
-            update({ ...emptyProgress(), welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice });
+            update({ ...emptyProgress(), resetAt: Date.now(), welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice });
             setJustWiped(null);
             setWorldPick(null);
           }}
