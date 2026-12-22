@@ -19,9 +19,12 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
   return { ...newest, completed, misses, resume, resetAt, welcomed: a.welcomed || b.welcomed };
 }
 
-/** Move progress made without an account into an account. */
-export function claimProgress(account: Progress, device: Progress): Progress {
-  const completed = Object.fromEntries(Object.entries(device.completed).map(([id, t]) => [id, Math.max(t, account.resetAt)]));
+/**
+ * Move progress made without an account into an account. The lessons count as finished now, so that an earlier
+ * "start over" of the account (maybe only known to the cloud yet) does not remove them.
+ */
+export function claimProgress(account: Progress, device: Progress, now = Date.now()): Progress {
+  const completed = Object.fromEntries(Object.keys(device.completed).map((id) => [id, now]));
   return mergeProgress({ ...device, completed, resetAt: account.resetAt }, account);
 }
 

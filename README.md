@@ -20,8 +20,15 @@ npm run preview    # serve dist/ on :4173 (service worker only works on the buil
    Safari tabs and the installed app have separate storage, and installed apps are not wiped after 7 days of non-use.
 3. Open it once online; after that it works offline (all assets and audio are precached).
 
-Progress is stored on the device. Parent area: **hold the ⚙️ button 2 seconds** → sound on/off, save/restore progress
+Progress is stored on the device and, with Google accounts turned on, synced per account (see below). Parent area: **hold the ⚙️ button 2 seconds** → sound on/off, save/restore progress
 as a file (move a child to a new device), reset.
+
+## Google accounts (optional)
+Sign-in is required once the four `FIREBASE_*` repository variables are set; setup steps: `docs/GOOGLE_LOGIN_SETUP.md`.
+Every account has the same lessons and its own progress. The app plays from the copy on the device (`xe-hoc-chu:progress:<uid>`),
+so it works offline, and merges it with the Firestore document `progress/<uid>` (`src/lib/sync.ts`, `src/lib/merge.ts`): finished
+lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
+name or email. Sign-out is in the parent area. Local build: put `VITE_FIREBASE_*` in `.env.local`.
 
 ## Voice sets (switchable in the app)
 Clips live in one folder per voice set, `public/audio/<set-id>/`, listed in `public/audio/voices.json`. The sets are defined in
@@ -82,7 +89,8 @@ into `public/audio/` and add it to `manifest.json`.
                                                            ├─ GitHub Pages  (HTTPS, free)      <- recommended for iPhone
                                                            └─ Docker image (nginx, :8080)       <- ghcr.io/<owner>/<repo>
 ```
-- Pure static site: no server, no database, no accounts. Progress lives only on the child's device.
+- Static site, no server of our own. Accounts are optional: with the Firebase settings in the build, people sign in with Google
+  and each account's progress is synced; without them there are no accounts and progress lives only on the device.
 - A service worker precaches everything (including audio), so after the first visit it works offline.
 - iPhone needs **HTTPS** for the service worker and Add-to-Home-Screen, so "localhost over Wi-Fi" is only good for quick looks.
 

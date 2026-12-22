@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { DEVICE_VOICE, activeVoice, audioClipCount, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
 import type { Lesson, World } from '../content/types';
+import type { Account } from '../lib/account';
+import { restoreProgress } from '../lib/merge';
 import { exportProgress, parseProgress, shakyLessons, type Progress } from '../lib/progress';
 
 interface Props {
@@ -17,13 +19,19 @@ interface Props {
   openAll?: boolean;
   onOpenAll?: (on: boolean) => void;
   onJump?: (worldIndex: number) => void;
+  /** signed-in Google account, if the app uses accounts */
+  account?: Account;
+  synced?: boolean;
+  onSignOut?: () => Promise<void>;
 }
 
 /** Parent area: sound on/off, back up / restore progress, start over. */
-export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump }: Props) {
+export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut }: Props) {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveFailed, setLeaveFailed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [sets, setSets] = useState<VoiceSet[]>(() => voiceSets());
   useEffect(() => {
@@ -55,7 +63,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
       setMsg('Tệp không đúng định dạng.');
       return;
     }
-    onChange(p);
+    onChange(restoreProgress(p));
     setMsg(`Đã khôi phục ${Object.keys(p.completed).length} bài.`);
   };
 
@@ -70,6 +78,26 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
     <div className="modal" role="dialog" aria-modal="true" aria-label="Dành cho phụ huynh">
       <div className="modal-card">
         <h2>Dành cho phụ huynh</h2>
+        {account && (
+          <section className="account" aria-label="Tài khoản">
+            <h3>Tài khoản</h3>
+            <p><strong>{account.name}</strong></p>
+            <p className="small">{synced ? 'Tiến độ đã được đồng bộ.' : 'Tiến độ đang ở trên thiết bị, sẽ tự đồng bộ khi có mạng.'}</p>
+            <button
+              type="button"
+              className="btn btn-light"
+              disabled={leaving}
+              onClick={() => {
+                setLeaving(true);
+                setLeaveFailed(false);
+                onSignOut?.().catch(() => setLeaveFailed(true)).finally(() => setLeaving(false));
+              }}
+            >
+              {leaving ? 'Đang đăng xuất…' : 'Đăng xuất'}
+            </button>
+            {leaveFailed && <p className="small" role="alert">Chưa đăng xuất được. Hãy kiểm tra mạng, mở lại ứng dụng rồi thử lại.</p>}
+          </section>
+        )}
         <label className="row-check">
           <input
             type="checkbox"
