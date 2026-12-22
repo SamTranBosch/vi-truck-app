@@ -24,11 +24,11 @@ Progress is stored on the device and, with Google accounts turned on, synced per
 as a file (move a child to a new device), reset.
 
 ## Google accounts (optional)
-Sign-in is required once the four `FIREBASE_*` repository variables are set; setup steps: `docs/GOOGLE_LOGIN_SETUP.md`.
+Sign-in is required when `.env.production` has the four Firebase values (public identifiers, not secrets); setup steps: `docs/GOOGLE_LOGIN_SETUP.md`.
 Every account has the same lessons and its own progress. The app plays from the copy on the device (`xe-hoc-chu:progress:<uid>`),
 so it works offline, and merges it with the Firestore document `progress/<uid>` (`src/lib/sync.ts`, `src/lib/merge.ts`): finished
 lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
-name or email. Sign-out is in the parent area. Local build: put `VITE_FIREBASE_*` in `.env.local`.
+name or email. Sign-out is in the parent area. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
 
 ## Voice sets (switchable in the app)
 Clips live in one folder per voice set, `public/audio/<set-id>/`, listed in `public/audio/voices.json`. The sets are defined in
