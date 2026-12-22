@@ -128,7 +128,7 @@ export const WORLD4: Lesson[] = [
     rhyme('at', ['bát', 'hạt đậu', 'nhà hát', 'nhãn', 'thợ hàn', 'ngan']),
     { type: 'findLetter', targets: ['an', 'at'], others: others('an', 'at') },
     { type: 'pick', mode: 'read', words: ['bàn', 'nhà hát', 'nhãn', 'bát'] },
-    { type: 'read', lines: ['Bà có bàn gỗ.', 'Cả nhà đi nhà hát.', 'Má để chén ở bàn.', 'Bé Hà có nhãn.'] },
+    { type: 'read', lines: ['Bà có bàn gỗ.', 'Cả nhà đi nhà hát.', 'Má để bát ở bàn.', 'Bé Hà có nhãn.'] },
     { type: 'trace', items: ['an', 'bàn', 'at', 'nhà hát'] },
   ]),
   lesson('bai-56', 'story', 'Bài 56: Sói và sóc', '📖', {}, [{ type: 'story', story: storyWolfSquirrel }]),
