@@ -30,6 +30,10 @@ so it works offline, and merges it with the Firestore document `progress/<uid>` 
 lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
 name or email. Sign-out is in the parent area. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
 
+**Learning path.** The 96 lessons are shared, but every account has its own way through them (`src/lib/path.ts`): a starting truck picked
+at the first sign-in, lessons the parent took out, and "Bài hôm nay", a daily list of up to two finished lessons with 3+ mistakes since
+their last review plus the next new lesson. Parents change it in the parent area under "Lộ trình học".
+
 ## Voice sets (switchable in the app)
 Clips live in one folder per voice set, `public/audio/<set-id>/`, listed in `public/audio/voices.json`. The sets are defined in
 `scripts/voice-sets.json`: plain Thục Đoan (first version), Thục Đoan with padding (`dem`) or a carrier phrase (`cau`), Mỹ Duyên

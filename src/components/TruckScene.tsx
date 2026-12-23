@@ -52,7 +52,7 @@ export function TruckScene({ lessons, truck = 'fire', name = 'Xe cứu hỏa', p
           if (!lesson) return null;
           const state = tileState(ids, progress, index, openAll);
           const wiping = state === 'done' && justWiped === lesson.id;
-          if (state === 'done' && !wiping) return null;
+          if (state === 'hidden' || (state === 'done' && !wiping)) return null;
           const r = cellRect(cell);
           return (
             <g key={lesson.id} className={`mud mud-${state}${wiping ? ' wiping' : ''}`} data-cell={cell}>
@@ -83,6 +83,7 @@ export function TruckScene({ lessons, truck = 'fire', name = 'Xe cứu hỏa', p
         {cells.map(({ cell, index, lesson }) => {
           if (!lesson) return <span key={cell} />;
           const state = tileState(ids, progress, index, openAll);
+          if (state === 'hidden') return <span key={lesson.id} />;
           const name = lesson.title;
           const text = state === 'done' ? `${name} — đã xong, chơi lại` : state === 'current' ? `${name} — bắt đầu` : `${name} — chưa mở`;
           return (

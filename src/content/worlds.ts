@@ -25,8 +25,11 @@ export function lessonById(id: string): Lesson | undefined {
   return ALL_LESSONS.find((l) => l.id === id);
 }
 
-/** A world is open when every lesson of the world before it is done. */
-export function worldOpen(worlds: World[], index: number, completed: Record<string, number>, openAll = false): boolean {
-  if (index <= 0 || openAll) return true;
-  return worlds[index - 1].lessons.every((l) => completed[l.id]);
+/**
+ * A world is open when every lesson of the world before it is done (or taken out by the parent),
+ * and up to the truck the account starts from.
+ */
+export function worldOpen(worlds: World[], index: number, completed: Record<string, number>, openAll = false, path: { start: number | null; hidden: string[] } = { start: null, hidden: [] }): boolean {
+  if (index <= (path.start ?? 0) || openAll) return true;
+  return worlds[index - 1].lessons.every((l) => completed[l.id] || path.hidden.includes(l.id));
 }

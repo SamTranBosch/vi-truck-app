@@ -1,6 +1,7 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WORLD1 } from '../content/world1';
+import { WORLDS } from '../content/worlds';
 import { rememberAccount, type Account, type Backend } from '../lib/account';
 import { setAudioBackend } from '../lib/audio';
 import { clearDeviceProgress, emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
@@ -42,7 +43,7 @@ class Fake implements Backend {
 }
 
 const tick = (ms = 50) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
-const p = (o: Partial<Progress>): Progress => ({ ...emptyProgress(), welcomed: true, ...o });
+const p = (o: Partial<Progress>): Progress => ({ ...emptyProgress(), welcomed: true, path: { start: 0, hidden: [], at: 1 }, ...o });
 const count = (n: number) => screen.getByLabelText(`Đã lau ${n} trên ${COUNT} mảnh bùn`);
 const signInButton = () => screen.queryByRole('button', { name: 'Đăng nhập bằng Google' });
 async function open(b: Backend | null) {
@@ -165,6 +166,63 @@ describe('AccountGate', () => {
       rememberAccount(null);
       await open(new Fake(BI));
       expect(screen.getByRole('button', { name: /Đúng/ })).toBeInTheDocument();
+    });
+  });
+
+  describe('learning path', () => {
+    const tile = (id: string) => document.querySelector(`[data-lesson="${id}"]`);
+    const today = () => screen.getByRole('region', { name: /Bài hôm nay của/ });
+
+    it('a new account picks its starting truck and gets lessons from there; it is saved in the cloud', async () => {
+      const b = new Fake(AN);
+      await open(b);
+      fireEvent.click(screen.getByRole('button', { name: /3\. Xe container/ }));
+      await tick();
+      fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu chơi' }));
+      await tick(3000);
+      expect(tile(WORLDS[2].lessons[0].id)).toHaveClass('hit-current');
+      expect(within(today()).getAllByRole('button')).toHaveLength(1);
+      expect((b.cloud.an as Progress).path.start).toBe(2);
+    });
+
+    it('two accounts at the same place get different lessons of the day', async () => {
+      const b = new Fake(AN);
+      const completed = Object.fromEntries(WORLD1.slice(0, 4).map((l) => [l.id, 1]));
+      b.cloud.an = p({ completed, misses: { [L1]: 5 } });
+      b.cloud.bi = p({ completed, misses: { [L2]: 5 } });
+      const labels = () => within(today()).getAllByRole('button').map((x) => x.getAttribute('aria-label'));
+      const view = await open(b);
+      const an = labels();
+      view.unmount();
+      rememberAccount(null);
+      b.current = BI;
+      await open(b);
+      expect(an).toEqual([`${WORLD1[0].title} — ôn lại`, `${WORLD1[4].title} — bài mới`]);
+      expect(labels()).toEqual([`${WORLD1[1].title} — ôn lại`, `${WORLD1[4].title} — bài mới`]);
+    });
+
+    it('an account with its path in the cloud is not asked again on a new device, even if the cloud is slow', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({ path: { start: 1, hidden: [], at: 9 }, updatedAt: 9 });
+      const quick = b.mergeRemote.bind(b);
+      b.mergeRemote = async (u, m) => { await new Promise((r) => setTimeout(r, 2000)); return quick(u, m); };
+      await open(b);
+      expect(screen.getByRole('status')).toHaveTextContent('Đang tải');
+      await tick(2500);
+      expect(tile(WORLDS[1].lessons[0].id)).toHaveClass('hit-current');
+    });
+
+    it('a parent can hide a lesson: it is not counted, not served and has no button', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({ path: { start: 0, hidden: [], at: 9 } });
+      await open(b);
+      await openParentArea();
+      fireEvent.click(screen.getByRole('checkbox', { name: WORLD1[0].title }));
+      await tick();
+      expect(tile(L1)).toBeNull();
+      expect(tile(L2)).toHaveClass('hit-current');
+      expect(screen.getByLabelText(`Đã lau 0 trên ${COUNT - 1} mảnh bùn`)).toBeInTheDocument();
+      expect(within(today()).getByRole('button')).toHaveAttribute('aria-label', `${WORLD1[1].title} — bài mới`);
     });
   });
 
