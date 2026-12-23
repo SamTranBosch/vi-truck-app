@@ -66,7 +66,7 @@ export const WORLD2: Lesson[] = [
     sound('m', ['mèo', 'mẹ', 'mũ', 'khế', 'khỉ', 'gà']),
     { type: 'findLetter', targets: ['kh', 'm'], others: ['k', 'h', 'n', 'nh', 'r', 'g', 'e', 'a', 'o'] },
     { type: 'pick', mode: 'read', words: ['khế', 'me', 'mẹ', 'khỉ'] },
-    { type: 'read', lines: ['Mẹ có cá kho.', 'Bé Mi có khế.', 'Bố có me, có khế.'] },
+    { type: 'read', lines: ['Má có cá kho.', 'Bé Mi có khế.', 'Bố có me, có khế.'] },
     { type: 'trace', items: ['kh', 'khế', 'm', 'me'] },
   ]),
   lesson('bai-19', 'letters', 'Bài 19: n – nh', 'n nh', { letters: ['n', 'nh'] }, [
@@ -88,7 +88,7 @@ export const WORLD2: Lesson[] = [
       blocked: ['ce', 'cê', 'ci', 'cia', 'ka', 'ko', 'kô', 'kơ', 'ge', 'gê', 'gi', 'gia', 'gha', 'gho', 'ghô', 'ghơ', 'ghia'],
       need: 8,
     },
-    { type: 'read', lines: ['Mẹ ở nhà.', 'Bi bế bé Li.', 'Bé Li nhớ mẹ.', 'Mẹ có me, có khế.'] },
+    { type: 'read', lines: ['Má ở nhà.', 'Bi bế bé Li.', 'Bé Li nhớ má.', 'Mẹ có me, có khế.'] },
     { type: 'pick', mode: 'read', words: ['kẻ', 'ghế', 'giỏ', 'khế'] },
   ]),
   lesson('bai-22', 'letters', 'Bài 22: ng – ngh', 'ng ngh', { letters: ['ng', 'ngh'] }, [
@@ -108,7 +108,7 @@ export const WORLD2: Lesson[] = [
     sound('ph', ['phở', 'phà', 'cà phê', 'phố cổ', 'pin', 'pa nô']),
     { type: 'findLetter', targets: ['p', 'ph'], others: ['b', 'd', 'q', 'h', 'f', 'k', 'g', 'a', 'o'] },
     { type: 'pick', mode: 'read', words: ['phở', 'phà', 'pi a nô', 'phố cổ'] },
-    { type: 'read', lines: ['Bà có pi a nô.', 'Mẹ pha cà phê.', 'Bố đi phố.', 'Bé Li có phở.'] },
+    { type: 'read', lines: ['Bà có pi a nô.', 'Má pha cà phê.', 'Ba đi phố.', 'Bé Li có phở.'] },
     { type: 'trace', items: ['p', 'pi a nô', 'ph', 'phố cổ'] },
   ]),
   lesson('bai-24', 'letters', 'Bài 24: qu – r', 'qu r', { letters: ['qu', 'r'] }, [
@@ -180,7 +180,7 @@ export const WORLD2: Lesson[] = [
     vowel('ưa', ['ngựa', 'sữa', 'dưa', 'mưa', 'cua', 'rùa']),
     { type: 'findLetter', targets: ['ua', 'ưa'], others: ['u', 'ư', 'ia', 'a', 'o', 'e', 'i', 'ơ', 'ô'] },
     { type: 'pick', mode: 'read', words: ['cua', 'rùa', 'ngựa', 'dưa'] },
-    { type: 'read', lines: ['Bé Lê có dưa.', 'Mẹ mua cà chua.', 'Cua ở bờ hồ.', 'Bà mua sữa cho bé.'] },
+    { type: 'read', lines: ['Bé Lê có dưa.', 'Má mua cà chua.', 'Cua ở bờ hồ.', 'Bà mua sữa cho bé.'] },
     { type: 'trace', items: ['ua', 'cua', 'ưa', 'ngựa'] },
   ]),
 ];
