@@ -405,3 +405,29 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .signin-note { margin: 0; max-width: 340px; text-align: center; font-weight: 700; }
 .welcome .modal-card p { margin: 0 0 8px; }
 .account { margin-bottom: 16px; }
+
+/* learning path of an account */
+.start-picker { display: grid; gap: 8px; }
+.start-row { display: flex; align-items: center; gap: 12px; text-align: left; font-size: 1.05rem; padding: 8px 14px; }
+.start-row small { display: block; font-size: 0.8rem; font-weight: 400; }
+.start-row .pic-ui { width: 32px; height: 32px; flex: none; }
+.today { width: var(--scene-w); min-width: min(100%, 280px); }
+.today h2 { margin: 0 0 4px; font-family: var(--font-display); font-size: 0.95rem; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-list { display: flex; justify-content: center; gap: 8px; }
+.today-item { flex: 0 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 4px 12px; border: 3px solid var(--ink); border-radius: 14px; background: #fff; font: 700 1rem var(--font-display); color: var(--ink); cursor: pointer; }
+.today-item span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.today-item .pic-ui { width: 22px; height: 22px; flex: none; }
+.today-item.done { background: #d8f5df; }
+.map.has-today { --scene-w: min(100%, calc((100dvh - 326px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75)); }
+.path { margin-bottom: 12px; }
+.path-start select { font: inherit; padding: 8px; border: 3px solid var(--ink); border-radius: 12px; background: #fff; margin-left: 8px; }
+.path summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
+/* small phones: the list of the day needs the room */
+.map.has-today .map-bar { min-width: min(100%, 330px); }
+.map.has-today .title { white-space: nowrap; }
+@media (max-height: 740px) {
+  .map.has-today { gap: 6px; }
+  .map.has-today .today h2 { font-size: 0.85rem; margin-bottom: 2px; }
+  .map.has-today .banner { min-height: 0; font-size: 1rem; }
+  .map.has-today .play-next { height: 60px; margin-top: 0; font-size: 2rem; }
+}

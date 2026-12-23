@@ -3,6 +3,7 @@ import { DEVICE_VOICE, activeVoice, audioClipCount, previewVoice, voiceSets, typ
 import type { Lesson, World } from '../content/types';
 import type { Account } from '../lib/account';
 import { restoreProgress } from '../lib/merge';
+import { setPath } from '../lib/path';
 import { exportProgress, parseProgress, shakyLessons, type Progress } from '../lib/progress';
 
 interface Props {
@@ -96,6 +97,35 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
               {leaving ? 'Đang đăng xuất…' : 'Đăng xuất'}
             </button>
             {leaveFailed && <p className="small" role="alert">Chưa đăng xuất được. Hãy kiểm tra mạng, mở lại ứng dụng rồi thử lại.</p>}
+          </section>
+        )}
+        {account && (
+          <section className="path" aria-label="Lộ trình học">
+            <h3>Lộ trình học của {account.name}</h3>
+            <label className="path-start">
+              Bắt đầu từ
+              <select value={progress.path.start ?? 0} onChange={(e) => onChange(setPath(progress, { start: Number(e.target.value) }))}>
+                {worlds.map((w, i) => <option key={w.id} value={i}>{i + 1}. {w.name}</option>)}
+              </select>
+            </label>
+            <p className="small">Các xe trước vẫn mở để ôn. Bỏ dấu ở bài bé không cần học:</p>
+            {worlds.map((w, i) => (
+              <details key={w.id}>
+                <summary>{i + 1}. {w.name} ({w.lessons.filter((l) => !progress.path.hidden.includes(l.id)).length}/{w.lessons.length} bài)</summary>
+                {w.lessons.map((l) => (
+                  <label key={l.id} className="row-check">
+                    <input
+                      type="checkbox"
+                      checked={!progress.path.hidden.includes(l.id)}
+                      onChange={(e) => onChange(setPath(progress, {
+                        hidden: e.target.checked ? progress.path.hidden.filter((x) => x !== l.id) : [...progress.path.hidden, l.id],
+                      }))}
+                    />
+                    {l.title}
+                  </label>
+                ))}
+              </details>
+            ))}
           </section>
         )}
         <label className="row-check">

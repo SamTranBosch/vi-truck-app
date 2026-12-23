@@ -5,6 +5,8 @@ import { ALL_LESSONS, WORLDS, worldOpen } from './content/worlds';
 import { Celebration } from './components/Celebration';
 import { LessonPlayer } from './components/LessonPlayer';
 import { Settings } from './components/Settings';
+import { StartPicker } from './components/StartPicker';
+import { TodayList } from './components/TodayList';
 import { TruckScene } from './components/TruckScene';
 import { Welcome } from './components/Welcome';
 import { chooseVoice, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
@@ -16,7 +18,6 @@ import {
   doneCount,
   emptyProgress,
   loadProgress,
-  markComplete,
   recordMiss,
   requestPersistence,
   resumeStep,
@@ -28,7 +29,11 @@ import {
 
 import { createSync, type Sync, type SyncStatus } from './lib/sync';
 
+import { currentWorld, dayKey, finishLesson, needsStart, setPath, visibleIds, withToday, worldDone } from './lib/path';
+
 const HOLD_MS = 1500;
+/** a new device waits this long for the account's cloud copy before it asks anything */
+const FIRST_SYNC_WAIT_MS = 5000;
 /** signing out waits this long at most for the last upload; what is left stays on the device */
 const SIGN_OUT_WAIT_MS = 4000;
 
@@ -43,6 +48,8 @@ interface Props {
 export function App({ account, backend = null, onSignOut }: Props = {}) {
   const uid = account?.uid;
   const sync = useRef<Sync | null>(null);
+  const [firstSync, setFirstSync] = useState(!uid);
+  const missesAtOpen = useRef(0);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('pending');
   const [progress, setProgress] = useState<Progress | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
@@ -99,12 +106,17 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     if (!uid || !backend || !loaded) return;
     const s = createSync({ uid, backend, getLocal: () => latest.current!, apply: adopt, onStatus: setSyncStatus });
     sync.current = s;
-    void s.flush();
+    void s.flush().then(() => setFirstSync(true));
     return () => {
       s.stop();
       sync.current = null;
     };
   }, [uid, backend, loaded, adopt]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => setFirstSync(true), FIRST_SYNC_WAIT_MS);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const signOut = async () => {
     await Promise.race([sync.current?.flush(), new Promise((r) => window.setTimeout(r, SIGN_OUT_WAIT_MS))]);
@@ -121,6 +133,17 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     },
     [update],
   );
+
+  // the list of the day: made after the first sync, and again when the app is opened on a new day
+  const [day, setDay] = useState(() => dayKey());
+  useEffect(() => {
+    const onShow = () => setDay(dayKey());
+    document.addEventListener('visibilitychange', onShow);
+    return () => document.removeEventListener('visibilitychange', onShow);
+  }, []);
+  useEffect(() => {
+    if (uid && firstSync && progress?.welcomed && !needsStart(progress)) change((p) => withToday(p, WORLDS));
+  }, [uid, firstSync, progress, day, change]);
 
   // wrong answers are counted per lesson for the parent view
   useEffect(() => {
@@ -141,14 +164,14 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const finish = (lessonId: string) => {
     if (!progress) return;
     const already = lessonId in progress.completed;
-    const next = setResume(already ? progress : markComplete(progress, lessonId), lessonId, 0);
+    const next = setResume(finishLesson(progress, lessonId, missesAtOpen.current), lessonId, 0);
     update(next);
     void requestPersistence();
     setPlaying(null);
     setCelebrate({ id: lessonId, first: !already });
     sfx('win');
     if (!already) {
-      const all = world.lessons.every((l) => next.completed[l.id]);
+      const all = worldDone(world, next);
       void speak(all ? PHRASES.worldDone : PHRASES.lessonDone);
     }
   };
@@ -156,7 +179,14 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const openLesson = (id: string) => {
     setJustWiped(null);
     setCelebrate(null);
+    missesAtOpen.current = latest.current?.misses[id] ?? 0;
     setPlaying(id);
+  };
+
+  /** a lesson of the day may belong to another truck than the one on screen */
+  const openToday = (id: string) => {
+    setWorldPick(WORLDS.findIndex((w) => w.lessons.some((l) => l.id === id)));
+    openLesson(id);
   };
 
   const closeCelebration = () => {
@@ -193,18 +223,27 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
 
   if (!progress) return <div className="boot" role="status">Đang tải…</div>;
 
+  // a new device: the account may have its settings and path in the cloud already
+  if (!firstSync && (!progress.welcomed || needsStart(progress))) return <div className="boot" role="status">Đang tải…</div>;
+  if (account && needsStart(progress)) {
+    return <StartPicker name={account.name} worlds={WORLDS} onPick={(i) => update(setPath(progress, { start: i }))} />;
+  }
+
   // the world on screen: the one picked, else the first that is not finished
-  const firstOpen = WORLDS.findIndex((w) => !w.lessons.every((l) => progress.completed[l.id]));
-  const worldIdx = Math.min(worldPick ?? (firstOpen < 0 ? WORLDS.length - 1 : firstOpen), WORLDS.length - 1);
+  const worldIdx = Math.min(worldPick ?? currentWorld(WORLDS, progress), WORLDS.length - 1);
   const world = WORLDS[worldIdx];
   const WORLD = world.lessons;
   const ids = WORLD.map((l) => l.id);
   const nextWorld = worldIdx < WORLDS.length - 1 ? WORLDS[worldIdx + 1] : undefined;
 
   const lesson = playing ? WORLD.find((l) => l.id === playing) : undefined;
-  const done = doneCount(ids, progress);
-  const allDone = done === ids.length;
-  const nextOpen = !!nextWorld && worldOpen(WORLDS, worldIdx + 1, progress.completed, openAll);
+  const shown = visibleIds(world, progress);
+  const done = doneCount(shown, progress);
+  const allDone = done === shown.length;
+  // trucks before the starting point are there for review: every tile is open
+  const tilesOpen = openAll || worldIdx < (progress.path.start ?? 0);
+  const todayNext = account && !openAll ? progress.today?.ids.find((id) => !progress.today!.done.includes(id)) : undefined;
+  const nextOpen = !!nextWorld && worldOpen(WORLDS, worldIdx + 1, progress.completed, openAll, progress.path);
 
   if (!progress.welcomed) {
     return (
@@ -232,11 +271,11 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           onExit={() => setPlaying(null)}
         />
       ) : (
-        <main className="map">
+        <main className={`map${account && progress.today?.ids.length ? ' has-today' : ''}`}>
           <header className="map-bar">
             <h1 className="title">Xe Học Chữ</h1>
-            <span className="count" aria-label={`Đã lau ${done} trên ${ids.length} mảnh bùn`}>
-              <Pic emoji="🧽" className="pic-ui" /> {done}/{ids.length}
+            <span className="count" aria-label={`Đã lau ${done} trên ${shown.length} mảnh bùn`}>
+              <Pic emoji="🧽" className="pic-ui" /> {done}/{shown.length}
             </span>
             <button
               type="button"
@@ -254,8 +293,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           {WORLDS.length > 1 && (
             <nav className="worlds" aria-label="Chọn xe">
               {WORLDS.map((w, i) => {
-                const open = worldOpen(WORLDS, i, progress.completed, openAll);
-                const clean = w.lessons.every((l) => progress.completed[l.id]);
+                const open = worldOpen(WORLDS, i, progress.completed, openAll, progress.path);
+                const clean = worldDone(w, progress);
                 return (
                   <button
                     key={w.id}
@@ -275,12 +314,13 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
               })}
             </nav>
           )}
+          {account && <TodayList name={account.name} progress={progress} onOpen={openToday} />}
           <TruckScene
             lessons={WORLD}
             truck={world.truck}
             name={world.name}
             progress={progress}
-            openAll={openAll}
+            openAll={tilesOpen}
             justWiped={justWiped}
             onOpen={openLesson}
             onLocked={() => showHint(PHRASES.notYet)}
@@ -288,20 +328,21 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           <p className="banner" role="status" aria-live="polite">
             {hint || (allDone ? PHRASES.worldDone : 'Chạm vào ngôi sao để lau bùn!')}
           </p>
-          {!allDone && (
+          {(!allDone || todayNext) && (
             <button
               type="button"
               className="btn btn-go glow play-next"
               aria-label="Học bài tiếp theo"
               onClick={() => {
-                const next = WORLD.find((_, i) => tileState(ids, progress, i, openAll) === 'current');
+                if (todayNext) return openToday(todayNext);
+                const next = WORLD.find((_, i) => tileState(ids, progress, i, tilesOpen) === 'current');
                 if (next) openLesson(next.id);
               }}
             >
               <span className="play-tri" aria-hidden="true">▶</span>
             </button>
           )}
-          {allDone && nextWorld && nextOpen && (
+          {allDone && !todayNext && nextWorld && nextOpen && (
             <button
               type="button"
               className="btn btn-go glow play-next"
@@ -318,16 +359,17 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
         </main>
       )}
       {celebrate && (() => {
-        const idx = WORLD.findIndex((l) => l.id === celebrate.id);
+        const list = WORLD.filter((l) => shown.includes(l.id) || l.id === celebrate.id);
+        const idx = list.findIndex((l) => l.id === celebrate.id);
         if (idx < 0) return null;
         return (
           <Celebration
-            title={WORLD[idx].title}
-            label={WORLD[idx].label}
+            title={list[idx].title}
+            label={list[idx].label}
             hasPrev={idx > 0}
-            hasNext={idx < WORLD.length - 1}
-            onPrev={() => openLesson(WORLD[idx - 1].id)}
-            onNext={() => openLesson(WORLD[idx + 1].id)}
+            hasNext={idx < list.length - 1}
+            onPrev={() => openLesson(list[idx - 1].id)}
+            onNext={() => openLesson(list[idx + 1].id)}
             onMap={closeCelebration}
           />
         );
@@ -351,7 +393,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           synced={syncStatus === 'synced'}
           onSignOut={signOut}
           onReset={() => {
-            update({ ...emptyProgress(), resetAt: Date.now(), welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice });
+            update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice });
             setJustWiped(null);
             setWorldPick(null);
           }}
