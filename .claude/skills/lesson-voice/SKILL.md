@@ -43,7 +43,8 @@ the Southern word is not decodable yet ("chén" needs "en"). The world tests cat
    - **GitHub Actions (normal way):** Actions -> *Teacher voice* -> provider `vieneu`, mode `sets`, voice `all` or set ids. The run
      commits the clips to its branch and redeploys the live site, so start it only when the user asked for that.
    - **Locally:** Python 3.12, ffmpeg, the pinned `pip install` line from `.github/workflows/audio.yml`, then
-     `npm run audio:gen -- --provider vieneu --sets all`. The model comes from Hugging Face; a cloud sandbox may block that host.
+     `npm run audio:gen -- --provider vieneu --sets all`. The model comes from Hugging Face.
+     In a cloud session, allow `huggingface.co` and `us.aws.cdn.hf.co`, and set `HF_HUB_DISABLE_XET=1` and `PYTHON=<venv>/bin/python`.
    - `--dry` counts what would be made, per set, without making it.
 4. Run the coverage script again. Exit code 0 means every set is complete and its manifest matches.
 5. List the new or changed texts for a person to listen to. Put single letters, vần and tone names first: they go wrong most.
