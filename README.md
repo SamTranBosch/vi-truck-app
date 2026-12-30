@@ -45,6 +45,11 @@ Only the chosen set is downloaded and cached for offline use, so after a deploy 
 The default set is `nam-thuc-doan-dem` (Thục Đoan with padding). Kim Thanh and Thùy Dung are extra Southern women to compare;
 a set only shows up in the app once its clips exist.
 
+**Northern wording.** With the Northern voice, lessons and phrases use Northern words ("mẹ", "bố", "nhé") on screen and aloud
+(`src/content/northern.ts`). This switches on by itself once that set has a clip for every Northern text.
+
+**Night mode.** Parent area -> "Chế độ ban đêm". The choice is saved with the progress.
+
 **Wording.** The teacher talks like a Southern woman: "con", "cô", "nghen", "nè" (`src/content/phrases.ts`). A clip is keyed by its
 text, so after changing a line the new line is read by the phone's voice until you run Actions -> Teacher voice -> mode `sets`, voice
 `all` (it makes only the missing clips). To fix one word the model says badly, add it to `scripts/pronunciation.json`

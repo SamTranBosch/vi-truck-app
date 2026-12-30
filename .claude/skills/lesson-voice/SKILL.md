@@ -15,7 +15,7 @@ per voice set: `public/audio/<set-id>/<key>.mp3`. Every spoken text must come ou
 | A clip sounds wrong | "Fix one clip" |
 | Another voice | "Add a voice set" |
 | "Are all lessons voiced?" | `npx tsx .claude/skills/lesson-voice/scripts/check-coverage.ts [set-id ...]` |
-| Northern *wording*, not just accent | "Southern and Northern" |
+| Northern or Southern *wording* | "Southern and Northern" |
 
 ## Southern and Northern
 | | Southern (Nam Bộ) | Northern (Bắc) |
@@ -26,8 +26,12 @@ per voice set: `public/audio/<set-id>/<key>.mp3`. Every spoken text must come ou
 | Family | ba, má | bố, mẹ |
 | Everyday | heo, mền, chén, vô, tới, kế tiếp, với | lợn, chăn, bát, vào, đến, tiếp theo, và |
 
-**A voice set changes the accent only.** All sets read the same texts, so Mai Anh also says "nghen". Real Northern wording needs a
-second set of phrases chosen by voice set, listed by `collectSpeech`, with its own clips. That is a feature: agree on it with the user first.
+**Lessons are written in Southern.** `src/content/northern.ts` maps exact Southern texts to Northern ones. A set with
+`"wording": "north"` in `voice-sets.json` uses the Northern text on screen and aloud, so the child reads what the teacher says.
+- After changing a line in `world*.ts` or `phrases.ts`, update its key in `northern.ts`, or add one if the line has Southern words.
+  `northern.test.ts` catches old keys and the most common Southern words, not every one.
+- The generator writes `wording` into `voices.json` only when the set has every Northern clip. Until then the set keeps the Southern texts.
+- Show a fixed phrase on screen with `inWording(PHRASES.x)`; `speak` does it by itself.
 
 When rewording a lesson line into Southern, keep the original word if the lesson practises its sound (mẹ for m, bát for at) or if
 the Southern word is not decodable yet ("chén" needs "en"). The world tests catch the second case, not the first.
@@ -59,13 +63,14 @@ Keep all sets complete. A set with gaps switches to the phone's voice in the mid
 ## Add a voice set
 Add one entry to `scripts/voice-sets.json`; the settings screen picks it up once clips exist.
 ```json
-{ "id": "bac-ten-giong-dem", "label": "Giọng Bắc · Tên Giọng · có đệm", "note": "giọng đọc truyện", "voice": "Tên Giọng", "method": "pad", "tempo": 0.9, "shortTempo": 0.8 }
+{ "id": "bac-ten-giong-dem", "label": "Giọng Bắc · Tên Giọng · có đệm", "note": "giọng đọc truyện", "voice": "Tên Giọng", "method": "pad", "tempo": 0.9, "shortTempo": 0.8, "wording": "north" }
 ```
 - `id`: `nam-` or `bac-`, voice, method; lowercase letters, digits and hyphens (`parseProgress` drops anything else). It is saved in
   users' settings, so do not rename it later.
 - `voice`: the exact VieNeu name. `vieneu_synth.py` prints all preset names when it starts; do not guess one.
 - `method`: `pad` (silence around short words; the usual choice), `carrier` (cut out of a sentence), `plain`.
 - `tempo` below 1 is slower. Keep about 0.9 for sentences and 0.8 for single sounds.
+- `wording`: `"north"` for a Northern voice; leave it out for a Southern one.
 - **Listen before making everything:** workflow mode `samples` with the voice name makes 7 clips and commits nothing.
 - A set is about 1,600 files and 16-25 MB in git for good. Tell the user before adding one.
 - Never write `public/audio/voices.json` or a `manifest.json` by hand when the generator can; it rewrites both.

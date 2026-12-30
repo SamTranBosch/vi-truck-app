@@ -5,10 +5,10 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { allClips } from '../../../../scripts/list-audio';
+import { allClips, type Wording } from '../../../../scripts/list-audio';
 
 const ROOT = join(process.cwd(), 'public', 'audio');
-const registry = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'voice-sets.json'), 'utf8')) as { sets: { id: string }[] };
+const registry = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'voice-sets.json'), 'utf8')) as { sets: { id: string; wording?: Wording }[] };
 const known = registry.sets.map((s) => s.id);
 const wanted = process.argv.slice(2);
 const unknown = wanted.filter((id) => !known.includes(id));
@@ -17,10 +17,10 @@ if (unknown.length) {
   process.exit(1);
 }
 
-const clips = allClips();
 let bad = false;
-console.log(`${clips.length} texts in the app`);
 for (const id of wanted.length ? wanted : known) {
+  const wording = registry.sets.find((s) => s.id === id)?.wording ?? 'south';
+  const clips = allClips(wording);
   const dir = join(ROOT, id);
   if (!existsSync(join(dir, 'manifest.json'))) {
     console.log(`${id}: NO CLIPS YET`);
@@ -36,7 +36,7 @@ for (const id of wanted.length ? wanted : known) {
   const tiny = [...files].filter((k) => statSync(join(dir, `${k}.mp3`)).size < 800);
   const unused = [...files].filter((k) => !keys.has(k));
   if (missing.length || unlisted.length || dangling.length || tiny.length) bad = true;
-  console.log(`${id}: ${clips.length - missing.length}/${clips.length} made, ${missing.length} missing, ${unlisted.length} not in manifest, ${dangling.length} manifest entries without file, ${tiny.length} empty, ${unused.length} no longer used`);
+  console.log(`${id} (${wording}): ${clips.length - missing.length}/${clips.length} made, ${missing.length} missing, ${unlisted.length} not in manifest, ${dangling.length} manifest entries without file, ${tiny.length} empty, ${unused.length} no longer used`);
   missing.slice(0, 20).forEach((c) => console.log(`  missing: ${c.text}`));
   if (missing.length > 20) console.log(`  ... and ${missing.length - 20} more`);
 }

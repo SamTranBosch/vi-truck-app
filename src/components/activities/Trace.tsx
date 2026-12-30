@@ -2,7 +2,7 @@ import { Pic } from '../Pic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { PHRASES } from '../../content/phrases';
 import { traceSay } from '../../content/speech';
-import { speak } from '../../lib/audio';
+import { inWording, speak } from '../../lib/audio';
 import { wrong } from '../../lib/misses';
 import { evaluateTrace } from '../../lib/tracing';
 import { Dots, NextButton, SpeakButton, cheer, useIdleHint, useLater } from '../shared';
@@ -12,6 +12,11 @@ const FONT = "'Andika', system-ui, sans-serif";
 const MAX_SPILL = 0.45;
 const CHECK_DELAY_MS = 900;
 const SAMPLE = 4; // compare on a grid 4x coarser than the screen: fast and forgiving
+
+/** A colour of the current theme; a canvas cannot use var(). */
+function token(name: string, fallback: string): string {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
 
 function canvasSupported(): boolean {
   try {
@@ -81,11 +86,11 @@ export function Trace({ activity, onDone }: ActivityProps<'trace'>) {
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
     const y = h / 2 + font * 0.3;
-    g.fillStyle = '#DCEAF1';
+    g.fillStyle = token('--trace-fill', '#DCEAF1');
     g.fillText(item, w / 2, y);
     g.setLineDash([7, 7]);
     g.lineWidth = 2;
-    g.strokeStyle = '#7FA3B8';
+    g.strokeStyle = token('--trace-line', '#7FA3B8');
     g.strokeText(item, w / 2, y);
   }, [item]);
 
@@ -116,7 +121,7 @@ export function Trace({ activity, onDone }: ActivityProps<'trace'>) {
     last.current = point(e);
     const ctx = inkRef.current!.getContext('2d')!;
     const { font } = size.current;
-    ctx.fillStyle = '#D9382B';
+    ctx.fillStyle = token('--red', '#D9382B');
     ctx.beginPath();
     ctx.arc(last.current.x, last.current.y, Math.max(8, Math.min(14, font * 0.07)), 0, Math.PI * 2);
     ctx.fill();
@@ -126,7 +131,7 @@ export function Trace({ activity, onDone }: ActivityProps<'trace'>) {
     if (!drawing.current || !last.current) return;
     const p = point(e);
     const ctx = inkRef.current!.getContext('2d')!;
-    ctx.strokeStyle = '#D9382B';
+    ctx.strokeStyle = token('--red', '#D9382B');
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = Math.max(16, Math.min(28, size.current.font * 0.14));
@@ -218,7 +223,7 @@ export function Trace({ activity, onDone }: ActivityProps<'trace'>) {
 
   return (
     <div className="act act-trace">
-      <p className="hint">{PHRASES.traceIt}</p>
+      <p className="hint">{inWording(PHRASES.traceIt)}</p>
       <div ref={wrapRef} className={`trace-pad${ok ? ' ok' : ''}${shake ? ' shake' : ''}${nudge ? ' nudge' : ''}`}>
         <canvas ref={guideRef} className="trace-layer" aria-hidden="true" />
         <canvas

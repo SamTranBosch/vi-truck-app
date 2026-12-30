@@ -21,13 +21,14 @@ CI runs typecheck, tests, build and `audio:list`. A push to `main` deploys to Gi
 |---|---|
 | `src/content/world1..6.ts`, `worlds.ts` | lessons as data |
 | `src/content/phrases.ts` | every fixed sentence the teacher says |
+| `src/content/northern.ts` | Northern version of the Southern texts |
 | `src/content/speech.ts` | `collectSpeech`: the list of texts that get a voice clip |
 | `src/content/pictures.ts` | word -> emoji -> bundled Noto SVG (`src/assets/noto/`) |
 | `src/lib/vietnamese.ts` | syllable parser; quiz answers are computed from it |
 | `src/lib/audio.ts` | clip player, fallback to the phone's voice, sound effects |
 | `src/lib/progress.ts`, `merge.ts`, `sync.ts`, `path.ts` | progress, merging devices, cloud sync, learning path |
 | `src/components/activities/` | one component per activity type |
-| `src/styles.css` | all styling, tokens in `:root` |
+| `src/styles.css`, `src/lib/theme.ts` | all styling; day and night colours are tokens |
 | `scripts/` | voice generation; `public/audio/<set-id>/` holds the clips |
 | `docs/WORLD*_CONTENT.md` | what follows the book and what is ours |
 
@@ -39,6 +40,7 @@ CI runs typecheck, tests, build and `audio:list`. A push to `main` deploys to Gi
 - **Do not type quiz answers.** They are computed from the words by `vietnamese.ts`.
 - **Do not copy the textbook's sentences, poems or pictures.** Vần, words and order follow the book; sentences are our own.
 - **The teacher speaks Southern** ("con", "cô", "nghen", "nè", "má", "ba", "heo"), except where a lesson needs the original word.
+  Northern voices use `northern.ts`: change a line and its key there must change too.
 - **New activity type:** `types.ts`, a component, `LessonPlayer.tsx`, `activitySpeech` in `speech.ts`, and the `ActivityView`
   switch in `speech.coverage.test.tsx`.
 - **New field in `Progress`:** add it to `emptyProgress` and validate it in `parseProgress` (old saves lack it). `mergeProgress` keeps

@@ -145,6 +145,14 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
           />
           Nhạc nền (nhỏ, tự giảm khi cô nói)
         </label>
+        <label className="row-check">
+          <input
+            type="checkbox"
+            checked={progress.theme === 'night'}
+            onChange={(e) => onChange({ ...progress, theme: e.target.checked ? 'night' : 'day' })}
+          />
+          Chế độ ban đêm (màu tối, dịu mắt)
+        </label>
         <section className="voices" aria-label="Giọng cô giáo">
           <h3>Giọng cô giáo</h3>
           <p className="small">

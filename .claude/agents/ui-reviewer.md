@@ -10,7 +10,8 @@ You review the interface of Xe Học Chữ, a reading app for a 5-year-old. You 
 `ui-ux-themes` skill is your reference; if it is not loaded, read `.claude/skills/ui-ux-themes/SKILL.md`.
 
 1. If the caller names a change, read its `git diff` to see which screens it touches.
-2. Start `npm run dev` in the background and run the skill's `shots.cjs`, writing to a temporary folder outside the repository. For
+2. Start `npm run dev` in the background and run the skill's `shots.cjs`, for `day` and `night`, writing to a temporary folder outside
+   the repository. For
    touched screens it does not reach, write a short Playwright script in that same folder.
 3. Open every screenshot with Read and look at it. The script's report covers only overflow and button size.
 4. Check against "Limits for every screen", and ask of each screen: would a child who cannot read know what to tap?

@@ -28,18 +28,20 @@ Fonts are bundled for offline use. A new font must have every Vietnamese mark: c
 ## Three kinds of theme exist
 1. **Lesson colour:** `--lesson-hue`, set in `LessonPlayer.tsx` from the lesson's position.
 2. **Truck (world):** `truck` and `icon` in `worlds.ts`, art in `TruckArt.tsx` / `TruckArts.tsx`, optional photo in `src/assets/hero/`.
-3. **App colours:** the tokens in `:root`. There is one palette and no theme switch yet.
+3. **App colours (day / night):** the tokens in `:root` and `:root[data-theme='night']`. The parent switches it in `Settings.tsx`; it is
+   saved as `Progress.theme` and put on the page by `applyTheme` (`src/lib/theme.ts`).
 
-### Adding a theme the parent can choose
-1. Replace fixed colours with tokens first, with no visible change: `#fff`, `#d8f5df`, `#fffaf0`, the button, `.lesson`, `.celebrate`
-   and `.welcome` gradients, and `rgba(31, 43, 71, ...)` shadows. Skip this and a dark theme leaves white cards.
-2. Put each theme in `:root[data-theme="<id>"] { ... }`, overriding tokens only. The current look stays the default.
-3. Save the choice as a new `Progress` field: type, `emptyProgress`, validation in `parseProgress` (unknown value -> default). Keep it
-   in `onReset` in `App.tsx`, as `voice` is. Add tests.
-4. Set `document.documentElement.dataset.theme` in `App.tsx`; update `<meta name="theme-color">` too.
-5. Add the choice to `Settings.tsx` next to the voices: Vietnamese label and a colour sample.
-6. Green stays "right" and yellow stays "look here" in every theme. Truck art and Noto pictures keep their colours, so they need a
-   light enough background.
+### Colours in new CSS
+- Use tokens, never a fixed colour; a fixed `#fff` is a white patch at night. Set a new token in both themes.
+- `--ink` is text and turns light at night; `--line` is outlines. Text on yellow or blue buttons is `--on-bright`, dark in both.
+- Colours on a canvas are read with `token()` in `Trace.tsx`.
+- `src/lib/theme.test.ts` checks the contrast of text and background pairs. Add new pairs there.
+
+### Adding another theme
+1. Add its id to `Theme` and `BAR` in `theme.ts`, and accept it in `parseProgress`.
+2. Add `:root[data-theme='<id>'] { ... }` that overrides tokens only, and a row in `theme.test.ts`.
+3. With more than two themes, turn the checkbox in `Settings.tsx` into a choice with a colour sample.
+4. Green stays "right" and yellow stays "look here". Truck art and pictures keep their colours, so give them a light `--stage`.
 
 ## Limits for every screen
 - Tap targets: at least 64 px for the child's main buttons, 48 px for smaller controls, with a gap of 8 px or more.
@@ -57,10 +59,10 @@ Fonts are bundled for offline use. A new font must have every Vietnamese mark: c
 ## Check it
 ```bash
 npm run dev      # in the background
-node .claude/skills/ui-ux-themes/scripts/shots.cjs http://localhost:5173 <output folder> [lesson step, default 1]
+node .claude/skills/ui-ux-themes/scripts/shots.cjs http://localhost:5173 <output folder> [lesson step, default 1] [day|night]
 ```
 It saves welcome, map, lesson and parent area at small phone, iPhone and iPad size, and reports sideways overflow and buttons under
-44 px. Read the pictures: the script cannot tell whether a screen looks right. Step N opens the N-th activity of lesson 1. For any
+44 px. Run it for both themes. Read the pictures: the script cannot tell whether a screen looks right. Step N opens the N-th activity of lesson 1. For any
 other activity or world, drive the browser yourself (parent area -> "Chọn xe nhanh" opens every lesson).
 
 Then run `npm run typecheck && npm test`. Tests find elements by Vietnamese labels, so a changed `aria-label` breaks them.

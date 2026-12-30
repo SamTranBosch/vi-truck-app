@@ -1,6 +1,6 @@
 /**
  * Screenshots of the main screens at the sizes we care about, plus two simple layout checks.
- *   node .claude/skills/ui-ux-themes/scripts/shots.cjs http://localhost:5173 <output folder> [lesson step]
+ *   node .claude/skills/ui-ux-themes/scripts/shots.cjs http://localhost:5173 <output folder> [lesson step] [day|night]
  * Needs Playwright with Chromium (pre-installed in Claude Code cloud sessions). Use the dev server: a build with
  * accounts turned on stops at the sign-in screen.
  */
@@ -8,9 +8,9 @@ const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
-const [url, out, stepArg = '1'] = process.argv.slice(2);
+const [url, out, stepArg = '1', theme = 'day'] = process.argv.slice(2);
 if (!url || !out) {
-  console.error('usage: shots.cjs <url> <output folder> [lesson step]');
+  console.error('usage: shots.cjs <url> <output folder> [lesson step] [day|night]');
   process.exit(1);
 }
 const step = Math.max(1, Number.parseInt(stepArg, 10) || 1);
@@ -48,8 +48,17 @@ async function run(browser, name, [width, height]) {
   };
   try {
     await page.goto(url);
+    const setSaved = (change) => page.evaluate(async (c) => {
+      const { loadProgress, saveProgress } = await import('/src/lib/progress.ts');
+      await saveProgress({ ...(await loadProgress()), ...c });
+    }, change);
     const start = page.getByRole('button', { name: 'Bắt đầu chơi' });
     await start.waitFor();
+    if (theme === 'night') {
+      await setSaved({ theme });
+      await page.reload();
+      await start.waitFor();
+    }
     await shot('1-welcome');
     await start.click();
     await page.getByRole('button', { name: 'Học bài tiếp theo' }).waitFor();
@@ -65,12 +74,11 @@ async function run(browser, name, [width, height]) {
 
     // open the lesson at the wanted step the way a returning child does: from the saved place
     if (step > 1) {
-      await page.evaluate(async (n) => {
-        const { loadProgress, saveProgress } = await import('/src/lib/progress.ts');
-        const { ALL_LESSONS } = await import('/src/content/worlds.ts');
-        const p = await loadProgress();
-        await saveProgress({ ...p, resume: { id: ALL_LESSONS[0].id, step: Math.min(n, ALL_LESSONS[0].activities.length) - 1 } });
-      }, step);
+      const first = await page.evaluate(async () => {
+        const { id, activities } = (await import('/src/content/worlds.ts')).ALL_LESSONS[0];
+        return { id, steps: activities.length };
+      });
+      await setSaved({ resume: { id: first.id, step: Math.min(step, first.steps) - 1 } });
       await page.reload();
     }
     await page.getByRole('button', { name: 'Học bài tiếp theo' }).click();

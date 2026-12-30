@@ -20,7 +20,7 @@ import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { allClips } from './list-audio';
+import { allClips, type Wording } from './list-audio';
 import { DEFAULT_SPEED, DEFAULT_VOICE, KEY_ENV, SAMPLE_TEXTS, VOICES, synthesize, type Provider } from './lib/tts';
 import { audioKey } from '../src/lib/audio';
 import { loadOverrides, needsVietnameseContext, spokenText } from './lib/pronounce';
@@ -50,6 +50,8 @@ interface SetDef {
   method: 'plain' | 'pad' | 'carrier';
   tempo: number;
   shortTempo?: number;
+  /** 'north' = this voice says the Northern texts (src/content/northern.ts); default 'south' */
+  wording?: Wording;
 }
 const REGISTRY = join(process.cwd(), 'scripts', 'voice-sets.json');
 async function readRegistry(): Promise<{ default: string; sets: SetDef[] }> {
@@ -128,7 +130,14 @@ async function writeVoicesIndex(): Promise<void> {
     const m = JSON.parse(await readFile(join(ROOT, d.name, 'manifest.json'), 'utf8')) as { clips?: string[] };
     if (m.clips?.length) have.push(d.name);
   }
-  const known = reg.sets.filter((s) => have.includes(s.id)).map((s) => ({ id: s.id, label: s.label, note: s.note }));
+  const known = [];
+  for (const s of reg.sets.filter((x) => have.includes(x.id))) {
+    // The app shows and says the Northern texts only when the set has them all; until then the set keeps the Southern texts.
+    const files = new Set(await readdir(join(ROOT, s.id)));
+    const missing = s.wording === 'north' ? allClips('north').filter((c) => !files.has(`${c.key}.mp3`)).length : 0;
+    if (missing) console.log(`${s.id}: ${missing} Northern clip(s) missing, so it keeps the Southern wording for now`);
+    known.push({ id: s.id, label: s.label, note: s.note, ...(s.wording === 'north' && !missing ? { wording: s.wording } : {}) });
+  }
   const extra = have.filter((n) => !reg.sets.some((s) => s.id === n)).sort().map((n) => ({ id: n, label: n }));
   const sets = [...known, ...extra];
   const def = sets.some((s) => s.id === reg.default) ? reg.default : sets[0]?.id;
@@ -144,7 +153,7 @@ async function makeSets(): Promise<void> {
   let bad = 0;
   for (const def of defs) {
     const dir = join(ROOT, def.id);
-    let clips = allClips();
+    let clips = allClips(def.wording);
     if (only.length) clips = clips.filter((c) => only.includes(c.text.normalize('NFC')));
     const todo = [];
     for (const c of clips) if (flag('force') || !(await exists(join(dir, `${c.key}.mp3`)))) todo.push(c);

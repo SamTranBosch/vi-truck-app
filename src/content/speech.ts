@@ -73,12 +73,15 @@ function activitySpeech(a: Activity): string[] {
   }
 }
 
-/** Every distinct text the app may speak for these lessons, in first-use order. */
-export function collectSpeech(lessons: Lesson[]): string[] {
+/**
+ * Every distinct text the app may speak for these lessons, in first-use order.
+ * Northern wording: collectSpeech(NORTHERN_LESSONS, toNorthern).
+ */
+export function collectSpeech(lessons: Lesson[], wording: (text: string) => string = (t) => t): string[] {
   const seen = new Set<string>();
   const out: string[] = [];
   const add = (t: string) => {
-    const k = t.normalize('NFC').trim();
+    const k = wording(t.normalize('NFC').trim());
     if (k && !seen.has(k)) {
       seen.add(k);
       out.push(k);

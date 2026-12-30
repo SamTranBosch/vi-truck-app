@@ -14,3 +14,15 @@ describe('Settings: teacher voice', () => {
     expect(screen.getByRole('button', { name: 'Nghe thử' })).toBeInTheDocument();
   });
 });
+
+describe('Settings: night mode', () => {
+  it('switches the theme on and off', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Settings progress={emptyProgress()} onChange={onChange} onReset={() => {}} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Chế độ ban đêm/ }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'night' }));
+    rerender(<Settings progress={{ ...emptyProgress(), theme: 'night' }} onChange={onChange} onReset={() => {}} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('checkbox', { name: /Chế độ ban đêm/ }));
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'day' }));
+  });
+});

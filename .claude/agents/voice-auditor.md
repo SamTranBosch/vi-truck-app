@@ -12,7 +12,7 @@ no workflow runs. The `lesson-voice` skill is your reference; if it is not loade
 1. **Coverage.** Run `npx tsx .claude/skills/lesson-voice/scripts/check-coverage.ts` and `npx vitest run src/content scripts`.
 2. **Scope.** If the caller names a change, use `git diff` to find the spoken texts it adds or alters. Otherwise look at all of
    `phrases.ts` and the `story` and `read` lines of the worlds.
-3. **Wording.** Find lines that mix regions (Northern "nhé", "bố", "lợn" next to Southern "nghen", "má", "heo"). For each, check whether
+3. **Wording.** The lessons are Southern; `northern.ts` has the Northern versions. Find lines that mix regions, in either version (Northern "nhé", "bố", "lợn" next to Southern "nghen", "má", "heo"). For each, check whether
    the lesson needs that word for its sound or because the Southern word is not decodable yet. If so, it is right as it is.
 4. **Pronunciation risk.** List changed texts that small voice models often get wrong: single letters, bare vần, words that look
    English, hỏi/ngã pairs.
