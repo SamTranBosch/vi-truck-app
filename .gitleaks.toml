@@ -1,0 +1,11 @@
+# Secret scan settings (.github/workflows/security.yml): the standard rules plus one exception.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Firebase web API key: a public identifier that ships in the app. firestore.rules protects the data."
+targetRules = ["gcp-api-key", "generic-api-key"]
+condition = "AND"
+paths = ['''^\.env\.production$''']
+regexTarget = "line"
+regexes = ['''(?m)^VITE_FIREBASE_API_KEY=AIza''']

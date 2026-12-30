@@ -103,11 +103,24 @@ into `public/audio/` and add it to `manifest.json`.
 - A service worker precaches everything (including audio), so after the first visit it works offline.
 - iPhone needs **HTTPS** for the service worker and Add-to-Home-Screen, so "localhost over Wi-Fi" is only good for quick looks.
 
+## Security checks
+`.github/workflows/security.yml` runs on every pull request, on `main` and every Monday (new holes in old packages):
+| Check | Finds | When it fails |
+|---|---|---|
+| Leaked secrets | keys and passwords, in the whole git history (gitleaks) | replace the key at its provider first; removing the line is not enough |
+| Packages | known holes, high or critical (`npm audit`) | `npm audit fix`, then run the tests |
+| Project rules | outside hosts, trackers, open database rules, e-mails and phone numbers, unsafe workflows (`npm run security`) | the message on the line says what to do |
+| Code (CodeQL) | unsafe code patterns | details are under the Security tab |
+
+It cannot see everything: `firestore.rules` in the repository may differ from what is published in the Firebase console, and no scanner
+understands intent. For that, ask Claude Code for the `security-reviewer` agent.
+
 ## GitHub: CI, Pages, Docker (step by step)
 Workflows in `.github/workflows/`:
 | File | Runs on | Does |
 |---|---|---|
 | `ci.yml` | every push / PR | `npm ci`, typecheck, 153 tests, production build |
+| `security.yml` | every PR, push to `main`, Mondays | security checks, see above |
 | `pages.yml` | push to `main` | test + build + publish `dist/` to GitHub Pages |
 | `docker.yml` | push to `main`, tags `v*` | builds the Docker image and pushes `ghcr.io/<owner>/<repo>:latest` / `:<sha>` / `:<version>` |
 
