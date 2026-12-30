@@ -11,10 +11,11 @@ npm run dev          # http://localhost:5173, no sign-in unless VITE_FIREBASE_* 
 npm run typecheck
 npm test             # everything; one file: npx vitest run src/lib/audio.test.ts
 npm run build        # typecheck + dist/; the service worker only works on the built version
+npm run security     # project security rules: outside hosts, trackers, database access, personal data, workflows
 npm run audio:list   # every text the app can say, with its clip file name
 npx tsx .claude/skills/lesson-voice/scripts/check-coverage.ts   # which voice clips are missing, per voice set
 ```
-CI runs typecheck, tests, build and `audio:list`. A push to `main` deploys to GitHub Pages, so `main` is live.
+CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pull request (see README, "Security checks"). A push to `main` deploys to GitHub Pages, so `main` is live.
 
 ## Where things are
 | Path | What |
@@ -52,12 +53,15 @@ CI runs typecheck, tests, build and `audio:list`. A push to `main` deploys to Gi
 - This is an app for a child: no analytics, ads or third-party calls at runtime. Only progress goes to Firestore, never name or email.
 - `.env.production` holds public Firebase identifiers and is committed on purpose. API keys (`FPT_API_KEY`, `ZALO_API_KEY`) belong in
   GitHub Actions secrets, never in code, chat or commits.
+- The repository is public: no names, e-mail addresses or phone numbers in files or commit messages. Do not describe an unfixed
+  security hole in a public issue or pull request; tell the owner.
 
 ## Skills and agents
 - Skill `lesson-voice`: anything about spoken text, clips, Southern or Northern voices.
 - Skill `ui-ux-themes`: anything about colours, themes, layout, animation, pictures.
 - Agent `voice-auditor`: read-only report on clip coverage, wording and pronunciation risks.
 - Agent `ui-reviewer`: read-only review of the app in real screenshots.
+- Agent `security-reviewer`: read-only security and privacy review of a change. Use it before opening a pull request.
 
 ## What cannot be checked here
 Whether a clip *sounds* right and how the app behaves on a real iPhone (audio unlock, silent switch, Add to Home Screen). Say so and

@@ -9,7 +9,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "audio:list": "tsx scripts/list-audio.ts",
-    "audio:gen": "tsx scripts/gen-audio.ts"
+    "audio:gen": "tsx scripts/gen-audio.ts",
+    "security": "tsx scripts/security-check.ts"
   },
   "keywords": [],
   "author": "",
