@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BrowserAudio, DEVICE_VOICE, audioKey } from './audio';
+import { BrowserAudio, DEVICE_VOICE, audioKey, chooseVoice, inWording, isNorthernWording, onWordingChange, setAudioBackend, speak } from './audio';
 
 /** A tiny fake of the files under public/audio/. */
 function fakeSite(files: Record<string, unknown>) {
@@ -152,5 +152,37 @@ describe('audioKey for long lines', () => {
 
   it('leaves short keys as they were', () => {
     expect(audioKey('cá')).toBe('63_e1');
+  });
+});
+
+describe('Northern wording follows the voice', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is on only for a set marked north, and tells the app when it changes', async () => {
+    fakeSite({
+      '/audio/voices.json': { default: 'nam', sets: [{ id: 'nam', label: 'Nam' }, { id: 'bac', label: 'Bắc', wording: 'north' }] },
+      '/audio/nam/manifest.json': { clips: ['61'] },
+      '/audio/bac/manifest.json': { clips: ['61'] },
+    });
+    const b = new BrowserAudio('/');
+    const play = vi.spyOn(b, 'play').mockResolvedValue();
+    setAudioBackend(b);
+    const changed = vi.fn();
+    const stop = onWordingChange(changed);
+
+    await chooseVoice(null);
+    expect(isNorthernWording()).toBe(false);
+    expect(inWording('Con đọc to nghen!')).toBe('Con đọc to nghen!');
+
+    await chooseVoice('bac');
+    expect(isNorthernWording()).toBe(true);
+    expect(inWording('Con đọc to nghen!')).toBe('Con đọc to nhé!');
+    await speak('Con đọc to nghen!');
+    expect(play).toHaveBeenLastCalledWith('Con đọc to nhé!');
+
+    await chooseVoice(DEVICE_VOICE);
+    expect(isNorthernWording()).toBe(false);
+    expect(changed).toHaveBeenCalledTimes(3);
+    stop();
   });
 });

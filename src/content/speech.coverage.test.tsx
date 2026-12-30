@@ -13,7 +13,8 @@ import { Trace } from '../components/activities/Trace';
 import { setAudioBackend, type AudioBackend } from '../lib/audio';
 import type { Activity } from './types';
 import { collectSpeech } from './speech';
-import { ALL_LESSONS } from './worlds';
+import { toNorthern } from './northern';
+import { ALL_LESSONS, NORTHERN_LESSONS } from './worlds';
 
 /**
  * The teacher voice is a set of pre-made clips, one per exact text (see audioKey). If an activity says a text that
@@ -46,9 +47,13 @@ const recorder: AudioBackend = {
   stop: () => {},
 };
 
-const known = new Set(collectSpeech(ALL_LESSONS).map((t) => t.normalize('NFC').trim()));
+const VERSIONS = [
+  { name: 'Southern', lessons: ALL_LESSONS, wording: (t: string) => t },
+  { name: 'Northern', lessons: NORTHERN_LESSONS, wording: toNorthern },
+];
 
-describe('every spoken text has a clip to be made', () => {
+describe.each(VERSIONS)('every spoken text has a clip to be made: $name', ({ lessons, wording }) => {
+  const known = new Set(collectSpeech(lessons, wording));
   beforeEach(() => {
     vi.useFakeTimers();
     spoken.length = 0;
@@ -59,7 +64,7 @@ describe('every spoken text has a clip to be made', () => {
     vi.useRealTimers();
   });
 
-  for (const lesson of ALL_LESSONS) {
+  for (const lesson of lessons) {
     it(`${lesson.id}`, async () => {
       for (const activity of lesson.activities) {
         const { container, unmount } = render(<ActivityView activity={activity} />);
@@ -73,14 +78,14 @@ describe('every spoken text has a clip to be made', () => {
         }
         unmount();
       }
-      const missing = [...new Set(spoken.map((t) => t.normalize('NFC').trim()))].filter((t) => t && !known.has(t));
+      const missing = [...new Set(spoken.map((t) => wording(t.normalize('NFC').trim())))].filter((t) => t && !known.has(t));
       expect(missing).toEqual([]);
     });
   }
 });
 
-describe('nothing is spoken in a form the voice model reads as English', () => {
-  const texts = collectSpeech(ALL_LESSONS);
+describe.each(VERSIONS)('nothing is spoken in a form the voice model reads as English: $name', ({ lessons, wording }) => {
+  const texts = collectSpeech(lessons, wording);
   it('has no digits (they get a Vietnamese name: "6" -> "sáu")', () => {
     expect(texts.filter((t) => /\d/.test(t))).toEqual([]);
   });

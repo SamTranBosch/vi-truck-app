@@ -7,6 +7,6 @@
     { "id": "nam-my-duyen-dem", "label": "Nam Bộ · Mỹ Duyên · có đệm", "note": "giọng đọc truyện", "voice": "Mỹ Duyên", "method": "pad", "tempo": 0.9, "shortTempo": 0.8 },
     { "id": "nam-kim-thanh-dem", "label": "Nam Bộ · Kim Thanh · có đệm", "note": "giọng đọc truyện, để so sánh", "voice": "Kim Thanh", "method": "pad", "tempo": 0.9, "shortTempo": 0.8 },
     { "id": "nam-thuy-dung-dem", "label": "Nam Bộ · Thùy Dung · có đệm", "note": "giọng tin tức, để so sánh", "voice": "Thùy Dung", "method": "pad", "tempo": 0.9, "shortTempo": 0.8 },
-    { "id": "bac-mai-anh-dem", "label": "Giọng chuẩn (Bắc) · Mai Anh · có đệm", "note": "giọng tin tức", "voice": "Mai Anh", "method": "pad", "tempo": 0.9, "shortTempo": 0.8 }
+    { "id": "bac-mai-anh-dem", "label": "Giọng chuẩn (Bắc) · Mai Anh · có đệm", "note": "giọng tin tức", "voice": "Mai Anh", "method": "pad", "tempo": 0.9, "shortTempo": 0.8, "wording": "north" }
   ]
 }

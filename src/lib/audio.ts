@@ -27,12 +27,15 @@ export function audioKey(text: string): string {
 }
 
 import { getAudioContext } from './ctx';
+import { toNorthern } from '../content/northern';
 import { PHRASES } from '../content/phrases';
 
 export interface VoiceSet {
   id: string;
   label: string;
   note?: string;
+  /** 'north' = has a clip for every Northern text, so the app shows and says those (src/content/northern.ts) */
+  wording?: 'north';
 }
 /** The choice that means "the phone's own voice". */
 export const DEVICE_VOICE = 'device';
@@ -111,6 +114,11 @@ export class BrowserAudio implements AudioBackend {
   /** the id that is really in use: the chosen set, the default set, or DEVICE_VOICE */
   activeVoice(): string {
     return this.active ?? DEVICE_VOICE;
+  }
+
+  /** true when the set in use speaks the Northern texts */
+  isNorthern(setId: string | null = this.active): boolean {
+    return this.sets.some((s) => s.id === setId && s.wording === 'north');
   }
 
   setChoice(choice: string | null): boolean {
@@ -253,8 +261,25 @@ export async function chooseVoice(choice: string | null): Promise<void> {
   const b = backend;
   if (!b.setChoice(choice) && b.isLoaded()) return;
   await b.loadManifest();
+  wordingListeners.forEach((fn) => fn());
   void cacheVoiceForOffline(b);
 }
+
+const wordingListeners = new Set<() => void>();
+/** Calls `fn` when another voice has been loaded; returns the function that stops it. */
+export function onWordingChange(fn: () => void): () => void {
+  wordingListeners.add(fn);
+  return () => wordingListeners.delete(fn);
+}
+/** true when the teacher in use speaks Northern Vietnamese: lessons and phrases on screen must match. */
+export function isNorthernWording(): boolean {
+  return backend instanceof BrowserAudio && backend.isNorthern();
+}
+/** A fixed phrase as the teacher in use says it. Use it wherever a phrase is shown on screen. */
+export function inWording(text: string): string {
+  return isNorthernWording() ? toNorthern(text) : text;
+}
+
 export function voiceSets(): VoiceSet[] {
   return backend instanceof BrowserAudio ? backend.voiceSets() : [];
 }
@@ -269,7 +294,7 @@ export function activeVoice(): string {
 export const VOICE_PREVIEW_TEXTS = ['cờ', 'a', 'cá', PHRASES.welcome];
 export async function previewVoice(setId: string): Promise<void> {
   if (!(backend instanceof BrowserAudio)) return;
-  for (const text of VOICE_PREVIEW_TEXTS) await backend.preview(setId, text);
+  for (const text of VOICE_PREVIEW_TEXTS) await backend.preview(setId, backend.isNorthern(setId) ? toNorthern(text) : text);
 }
 
 /** Once per voice set and browser: only when a service worker is in charge, so the downloads land in its cache. */
@@ -305,7 +330,7 @@ async function withSpeaking(p: Promise<void>): Promise<void> {
 
 export function speak(text: string): Promise<void> {
   if (!soundOn || !text) return Promise.resolve();
-  return withSpeaking(backend.play(text));
+  return withSpeaking(backend.play(inWording(text)));
 }
 
 /** Speaks several texts one after another (used for "cờ – a – ca"). */
@@ -315,7 +340,7 @@ export async function speakSeq(texts: string[]): Promise<void> {
   try {
     for (const t of texts) {
       if (!soundOn) return;
-      await backend.play(t);
+      await backend.play(inWording(t));
     }
   } finally {
     speakingCount = Math.max(0, speakingCount - 1);

@@ -1,10 +1,10 @@
-import { lessonById } from '../content/worlds';
+import type { Lesson } from '../content/types';
 import type { Progress } from '../lib/progress';
 import { Pic } from './Pic';
 
 /** The child's own short list of the day: reviews first, then the new lesson. */
-export function TodayList({ name, progress, onOpen }: { name: string; progress: Progress; onOpen: (id: string) => void }) {
-  const items = (progress.today?.ids ?? []).flatMap((id) => lessonById(id) ?? []);
+export function TodayList({ name, progress, lessons, onOpen }: { name: string; progress: Progress; lessons: Lesson[]; onOpen: (id: string) => void }) {
+  const items = (progress.today?.ids ?? []).flatMap((id) => lessons.find((l) => l.id === id) ?? []);
   if (!items.length) return null;
   return (
     <section className="today" aria-label={`Bài hôm nay của ${name}`}>

@@ -1,7 +1,7 @@
 import { Pic } from './components/Pic';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PHRASES } from './content/phrases';
-import { ALL_LESSONS, WORLDS, worldOpen } from './content/worlds';
+import { ALL_LESSONS, NORTHERN_LESSONS, NORTHERN_WORLDS, WORLDS, worldOpen } from './content/worlds';
 import { Celebration } from './components/Celebration';
 import { LessonPlayer } from './components/LessonPlayer';
 import { Settings } from './components/Settings';
@@ -9,7 +9,7 @@ import { StartPicker } from './components/StartPicker';
 import { TodayList } from './components/TodayList';
 import { TruckScene } from './components/TruckScene';
 import { Welcome } from './components/Welcome';
-import { chooseVoice, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
+import { chooseVoice, inWording, isNorthernWording, onWordingChange, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
 import type { Account, Backend } from './lib/account';
 import { currentEnv, needsInstallHint } from './lib/install';
 import { setMissListener } from './lib/misses';
@@ -26,6 +26,7 @@ import {
   saveProgress,
   type Progress,
 } from './lib/progress';
+import { applyTheme } from './lib/theme';
 
 import { createSync, type Sync, type SyncStatus } from './lib/sync';
 
@@ -52,6 +53,9 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const missesAtOpen = useRef(0);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('pending');
   const [progress, setProgress] = useState<Progress | null>(null);
+  const northern = useSyncExternalStore(onWordingChange, isNorthernWording);
+  const worlds = northern ? NORTHERN_WORLDS : WORLDS;
+  const lessons = northern ? NORTHERN_LESSONS : ALL_LESSONS;
   const [playing, setPlaying] = useState<string | null>(null);
   const [justWiped, setJustWiped] = useState<string | null>(null);
   const [celebrate, setCelebrate] = useState<{ id: string; first: boolean } | null>(null);
@@ -84,6 +88,12 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
       setMusicEnabled(false); // signed out: no music on the sign-in screen
     };
   }, [uid]);
+
+  const theme = progress?.theme ?? 'day';
+  useEffect(() => {
+    applyTheme(theme);
+    return () => applyTheme('day'); // the sign-in screen has no theme of its own
+  }, [theme]);
 
   /** Show and save progress as it is. */
   const adopt = useCallback((p: Progress) => {
@@ -196,7 +206,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   };
 
   const showHint = (text: string) => {
-    setHint(text);
+    setHint(inWording(text));
     sfx('bad');
     void speak(text);
     window.setTimeout(() => setHint(''), 2200);
@@ -226,15 +236,15 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   // a new device: the account may have its settings and path in the cloud already
   if (!firstSync && (!progress.welcomed || needsStart(progress))) return <div className="boot" role="status">Đang tải…</div>;
   if (account && needsStart(progress)) {
-    return <StartPicker name={account.name} worlds={WORLDS} onPick={(i) => update(setPath(progress, { start: i }))} />;
+    return <StartPicker name={account.name} worlds={worlds} onPick={(i) => update(setPath(progress, { start: i }))} />;
   }
 
   // the world on screen: the one picked, else the first that is not finished
-  const worldIdx = Math.min(worldPick ?? currentWorld(WORLDS, progress), WORLDS.length - 1);
-  const world = WORLDS[worldIdx];
+  const worldIdx = Math.min(worldPick ?? currentWorld(worlds, progress), worlds.length - 1);
+  const world = worlds[worldIdx];
   const WORLD = world.lessons;
   const ids = WORLD.map((l) => l.id);
-  const nextWorld = worldIdx < WORLDS.length - 1 ? WORLDS[worldIdx + 1] : undefined;
+  const nextWorld = worldIdx < worlds.length - 1 ? worlds[worldIdx + 1] : undefined;
 
   const lesson = playing ? WORLD.find((l) => l.id === playing) : undefined;
   const shown = visibleIds(world, progress);
@@ -243,7 +253,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   // trucks before the starting point are there for review: every tile is open
   const tilesOpen = openAll || worldIdx < (progress.path.start ?? 0);
   const todayNext = account && !openAll ? progress.today?.ids.find((id) => !progress.today!.done.includes(id)) : undefined;
-  const nextOpen = !!nextWorld && worldOpen(WORLDS, worldIdx + 1, progress.completed, openAll, progress.path);
+  const nextOpen = !!nextWorld && worldOpen(worlds, worldIdx + 1, progress.completed, openAll, progress.path);
 
   if (!progress.welcomed) {
     return (
@@ -262,7 +272,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     <div className="app" onPointerDownCapture={firstTap}>
       {lesson ? (
         <LessonPlayer
-          key={lesson.id}
+          key={`${lesson.id}:${northern}`}
           lesson={lesson}
           index={WORLD.indexOf(lesson)}
           startStep={resumeStep(progress, lesson.id)}
@@ -290,10 +300,10 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
               <Pic emoji="⚙️" className="pic-ui" />
             </button>
           </header>
-          {WORLDS.length > 1 && (
+          {worlds.length > 1 && (
             <nav className="worlds" aria-label="Chọn xe">
-              {WORLDS.map((w, i) => {
-                const open = worldOpen(WORLDS, i, progress.completed, openAll, progress.path);
+              {worlds.map((w, i) => {
+                const open = worldOpen(worlds, i, progress.completed, openAll, progress.path);
                 const clean = worldDone(w, progress);
                 return (
                   <button
@@ -314,7 +324,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
               })}
             </nav>
           )}
-          {account && <TodayList name={account.name} progress={progress} onOpen={openToday} />}
+          {account && <TodayList name={account.name} progress={progress} lessons={lessons} onOpen={openToday} />}
           <TruckScene
             lessons={WORLD}
             truck={world.truck}
@@ -326,7 +336,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
             onLocked={() => showHint(PHRASES.notYet)}
           />
           <p className="banner" role="status" aria-live="polite">
-            {hint || (allDone ? PHRASES.worldDone : 'Chạm vào ngôi sao để lau bùn!')}
+            {hint || (allDone ? inWording(PHRASES.worldDone) : 'Chạm vào ngôi sao để lau bùn!')}
           </p>
           {(!allDone || todayNext) && (
             <button
@@ -377,9 +387,9 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
       {parentOpen && (
         <Settings
           progress={progress}
-          lessons={ALL_LESSONS}
+          lessons={lessons}
           installHint={needsInstallHint(currentEnv())}
-          worlds={WORLDS}
+          worlds={worlds}
           openAll={openAll}
           onOpenAll={setOpenAll}
           onJump={(i) => {
@@ -393,7 +403,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           synced={syncStatus === 'synced'}
           onSignOut={signOut}
           onReset={() => {
-            update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice });
+            update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice, theme: progress.theme });
             setJustWiped(null);
             setWorldPick(null);
           }}

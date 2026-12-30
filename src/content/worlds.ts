@@ -1,3 +1,4 @@
+import { northernCopy } from './northern';
 import type { Lesson, World } from './types';
 import { WORLD1 } from './world1';
 import { WORLD2 } from './world2';
@@ -20,6 +21,10 @@ export const WORLDS: World[] = [
 ];
 
 export const ALL_LESSONS: Lesson[] = WORLDS.flatMap((w) => w.lessons);
+
+/** The same worlds in Northern wording: same ids and steps, other words. */
+export const NORTHERN_WORLDS: World[] = northernCopy(WORLDS);
+export const NORTHERN_LESSONS: Lesson[] = NORTHERN_WORLDS.flatMap((w) => w.lessons);
 
 export function lessonById(id: string): Lesson | undefined {
   return ALL_LESSONS.find((l) => l.id === id);

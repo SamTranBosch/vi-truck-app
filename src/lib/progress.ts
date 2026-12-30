@@ -1,4 +1,5 @@
 import { del, get, set } from 'idb-keyval';
+import type { Theme } from './theme';
 
 export interface LearningPath {
   /** index of the truck this account starts from; null = not chosen */
@@ -32,6 +33,8 @@ export interface Progress {
   resume: { id: string; step: number } | null;
   /** teacher voice: a voice set id, 'device' (the phone's own voice) or null = the default set */
   voice: string | null;
+  /** colours of the app; default day */
+  theme: Theme;
   /** last "start over" or "restore": lessons finished before it do not come back from another device */
   resetAt: number;
   /** last change on any device; the newest copy decides the settings when two devices differ */
@@ -46,7 +49,7 @@ export interface Progress {
 export const STORAGE_KEY = 'xe-hoc-chu:progress';
 
 export function emptyProgress(): Progress {
-  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null, resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null };
+  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null, theme: 'day', resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null };
 }
 
 /** Accepts anything and returns a valid Progress, or null when the shape is wrong. */
@@ -85,7 +88,7 @@ export function parseProgress(raw: unknown): Progress | null {
   const today = t && typeof t.day === 'string' && Array.isArray(t.ids) ? { day: t.day, at: time(t.at), ids: strings(t.ids), done: strings(t.done) } : null;
   return {
     path: { start, hidden: strings(dp.hidden), at: time(dp.at) }, reviews, today,
-    version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice,
+    version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice, theme: d.theme === 'night' ? 'night' : 'day',
     resetAt: time(d.resetAt), updatedAt: time(d.updatedAt),
   };
 }
