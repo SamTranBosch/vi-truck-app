@@ -1,3 +1,4 @@
+import type { Access } from './access';
 import type { Progress } from './progress';
 
 export interface Account {
@@ -12,6 +13,8 @@ export interface Backend {
   watch(cb: (account: Account | null) => void): () => void;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
+  /** Demo, full version or blocked, as the database has it now. */
+  readAccess(uid: string): Promise<Access>;
   /** Reads the account's record, saves what `merge` returns and resolves with it, as one step (no other device in between). */
   mergeRemote(uid: string, merge: (remote: unknown) => Progress): Promise<Progress>;
 }

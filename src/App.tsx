@@ -27,11 +27,14 @@ import {
   type Progress,
 } from './lib/progress';
 import { applyTheme } from './lib/theme';
+import { useAccess } from './lib/useAccess';
 
 import { createSync, type Sync, type SyncStatus } from './lib/sync';
 
 import { currentWorld, dayKey, finishLesson, needsStart, setPath, visibleIds, withToday, worldDone } from './lib/path';
 
+/** trucks in the demo; the full version has all of them */
+const DEMO_TRUCKS = 1;
 const HOLD_MS = 1500;
 /** a new device waits this long for the account's cloud copy before it asks anything */
 const FIRST_SYNC_WAIT_MS = 5000;
@@ -89,6 +92,10 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     };
   }, [uid]);
 
+  const access = useAccess(uid, backend, playing !== null || celebrate !== null);
+  const { full, settled } = access;
+  const trucks = full ? WORLDS.length : DEMO_TRUCKS;
+
   const theme = progress?.theme ?? 'day';
   useEffect(() => {
     applyTheme(theme);
@@ -145,6 +152,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   );
 
   // the list of the day: made after the first sync, and again when the app is opened on a new day
+  const wasFull = useRef<boolean | null>(null);
   const [day, setDay] = useState(() => dayKey());
   useEffect(() => {
     const onShow = () => setDay(dayKey());
@@ -152,8 +160,15 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
   useEffect(() => {
-    if (uid && firstSync && progress?.welcomed && !needsStart(progress)) change((p) => withToday(p, WORLDS));
-  }, [uid, firstSync, progress, day, change]);
+    if (!uid || !firstSync || !settled || !progress?.welcomed || (full && needsStart(progress))) return;
+    const allowed = WORLDS.slice(0, trucks);
+    const opened = full && wasFull.current === false; // just got the full version: start with a list from all trucks
+    wasFull.current = full;
+    change((p) => {
+      const locked = p.today?.ids.some((id) => !allowed.some((w) => w.lessons.some((l) => l.id === id)));
+      return withToday(opened || locked ? { ...p, today: null } : p, allowed);
+    });
+  }, [uid, firstSync, settled, full, trucks, progress, day, change]);
 
   // wrong answers are counted per lesson for the parent view
   useEffect(() => {
@@ -235,16 +250,18 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
 
   // a new device: the account may have its settings and path in the cloud already
   if (!firstSync && (!progress.welcomed || needsStart(progress))) return <div className="boot" role="status">Đang tải…</div>;
-  if (account && needsStart(progress)) {
+  if (!settled) return <div className="boot" role="status">Đang tải…</div>;
+  if (account && full && needsStart(progress)) {
     return <StartPicker name={account.name} worlds={worlds} onPick={(i) => update(setPath(progress, { start: i }))} />;
   }
 
   // the world on screen: the one picked, else the first that is not finished
-  const worldIdx = Math.min(worldPick ?? currentWorld(worlds, progress), worlds.length - 1);
-  const world = worlds[worldIdx];
+  const allowed = worlds.slice(0, trucks);
+  const worldIdx = Math.min(worldPick ?? currentWorld(allowed, progress), allowed.length - 1);
+  const world = allowed[worldIdx];
   const WORLD = world.lessons;
   const ids = WORLD.map((l) => l.id);
-  const nextWorld = worldIdx < worlds.length - 1 ? worlds[worldIdx + 1] : undefined;
+  const nextWorld = allowed.at(worldIdx + 1);
 
   const lesson = playing ? WORLD.find((l) => l.id === playing) : undefined;
   const shown = visibleIds(world, progress);
@@ -252,8 +269,9 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const allDone = done === shown.length;
   // trucks before the starting point are there for review: every tile is open
   const tilesOpen = openAll || worldIdx < (progress.path.start ?? 0);
-  const todayNext = account && !openAll ? progress.today?.ids.find((id) => !progress.today!.done.includes(id)) : undefined;
-  const nextOpen = !!nextWorld && worldOpen(worlds, worldIdx + 1, progress.completed, openAll, progress.path);
+  const allowedLessons = full ? lessons : allowed.flatMap((w) => w.lessons);
+  const todayNext = account && !openAll ? progress.today?.ids.find((id) => allowedLessons.some((l) => l.id === id) && !progress.today!.done.includes(id)) : undefined;
+  const nextOpen = !!nextWorld && worldOpen(allowed, worldIdx + 1, progress.completed, openAll, progress.path);
 
   if (!progress.welcomed) {
     return (
@@ -303,7 +321,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           {worlds.length > 1 && (
             <nav className="worlds" aria-label="Chọn xe">
               {worlds.map((w, i) => {
-                const open = worldOpen(worlds, i, progress.completed, openAll, progress.path);
+                const open = i < trucks && worldOpen(worlds, i, progress.completed, openAll, progress.path);
                 const clean = worldDone(w, progress);
                 return (
                   <button
@@ -324,7 +342,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
               })}
             </nav>
           )}
-          {account && <TodayList name={account.name} progress={progress} lessons={lessons} onOpen={openToday} />}
+          {account && <TodayList name={account.name} progress={progress} lessons={allowedLessons} onOpen={openToday} />}
           <TruckScene
             lessons={WORLD}
             truck={world.truck}
@@ -336,7 +354,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
             onLocked={() => showHint(PHRASES.notYet)}
           />
           <p className="banner" role="status" aria-live="polite">
-            {hint || (allDone ? inWording(PHRASES.worldDone) : 'Chạm vào ngôi sao để lau bùn!')}
+            {hint || (!access.known ? 'Dành cho phụ huynh: kết nối mạng để mở lại các xe khác.' : allDone ? inWording(PHRASES.worldDone) : 'Chạm vào ngôi sao để lau bùn!')}
           </p>
           {(!allDone || todayNext) && (
             <button
@@ -376,8 +394,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           <Celebration
             title={list[idx].title}
             label={list[idx].label}
-            hasPrev={idx > 0}
-            hasNext={idx < list.length - 1}
+            hasPrev={idx > 0 && !access.waiting}
+            hasNext={idx < list.length - 1 && !access.waiting}
             onPrev={() => openLesson(list[idx - 1].id)}
             onNext={() => openLesson(list[idx + 1].id)}
             onMap={closeCelebration}
@@ -389,7 +407,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           progress={progress}
           lessons={lessons}
           installHint={needsInstallHint(currentEnv())}
-          worlds={worlds}
+          worlds={allowed}
           openAll={openAll}
           onOpenAll={setOpenAll}
           onJump={(i) => {

@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WORLD1 } from '../content/world1';
 import { WORLDS } from '../content/worlds';
 import { rememberAccount, type Account, type Backend } from '../lib/account';
+import { PHRASES } from '../content/phrases';
+import { NO_ACCESS, rememberAccess, type Access } from '../lib/access';
 import { setAudioBackend } from '../lib/audio';
 import { clearDeviceProgress, emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
 import { AccountGate } from './AccountGate';
@@ -19,6 +21,9 @@ class Fake implements Backend {
   next: Account = AN;
   error: unknown = null;
   offline = false;
+  /** accounts have the full version unless a test says otherwise */
+  access: Record<string, Partial<Access>> = {};
+  noAccessAnswer = false;
   constructor(public current: Account | null = null) {}
   watch(cb: (a: Account | null) => void) {
     this.cb = cb;
@@ -33,6 +38,10 @@ class Fake implements Backend {
   async signOut() {
     this.current = null;
     this.cb?.(null);
+  }
+  async readAccess(uid: string): Promise<Access> {
+    if (this.offline || this.noAccessAnswer) throw new Error('offline');
+    return { ...NO_ACCESS, ...(this.access[uid] ?? { grant: 'free' }) };
   }
   async mergeRemote(uid: string, merge: (r: unknown) => Progress) {
     if (this.offline) throw new Error('offline');
@@ -107,6 +116,7 @@ describe('AccountGate', () => {
   it('opens straight to the map without a network when signed in before', async () => {
     rememberAccount(AN);
     await saveProgress(p({ completed: { [L1]: 1 } }), 'an');
+    rememberAccess('an', { ...NO_ACCESS, grant: 'free' });
     const b = new Fake();
     b.offline = true;
     await open(b);
@@ -116,6 +126,7 @@ describe('AccountGate', () => {
   it('says so when signing out is not possible yet, and stays signed in', async () => {
     rememberAccount(AN);
     await saveProgress(p({}), 'an');
+    rememberAccess('an', { ...NO_ACCESS, grant: 'free' });
     render(<AccountGate loadBackend={() => Promise.reject(new Error('offline'))} />);
     await tick();
     await openParentArea();
@@ -223,6 +234,144 @@ describe('AccountGate', () => {
       expect(tile(L2)).toHaveClass('hit-current');
       expect(screen.getByLabelText(`Đã lau 0 trên ${COUNT - 1} mảnh bùn`)).toBeInTheDocument();
       expect(within(today()).getByRole('button')).toHaveAttribute('aria-label', `${WORLD1[1].title} — bài mới`);
+    });
+  });
+
+  describe('demo and full version', () => {
+    const tile = (id: string) => document.querySelector(`[data-lesson="${id}"]`);
+    const truck = (i: number) => screen.getByRole('button', { name: new RegExp(`^${WORLDS[i].name}`) });
+    const first = (i: number) => WORLDS[i].lessons[0].id;
+    const back = async () => { fireEvent(document, new Event('visibilitychange')); await tick(); };
+    const doneUpTo = (n: number) => Object.fromEntries(WORLDS.slice(0, n).flatMap((w) => w.lessons).map((l) => [l.id, 1]));
+    const demo = () => {
+      const b = new Fake(AN);
+      b.access.an = { grant: 'none' };
+      return b;
+    };
+    const DAY = 86_400_000;
+
+    it('a new demo account is not asked for a truck and starts with truck 1', async () => {
+      const b = demo();
+      await open(b);
+      expect(screen.queryByText(/bắt đầu từ đâu/)).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu chơi' }));
+      await tick();
+      expect(tile(L1)).toHaveClass('hit-current');
+      expect(within(screen.getByRole('region', { name: /Bài hôm nay của/ })).getAllByRole('button')).toHaveLength(1);
+    });
+
+    it('other trucks are locked, also when truck 1 is finished; the child hears "not yet" and sees no price', async () => {
+      const spoken: string[] = [];
+      setAudioBackend({ play: async (t) => { spoken.push(t); }, stop: () => {} });
+      const b = demo();
+      b.cloud.an = p({ completed: doneUpTo(1) });
+      await open(b);
+      expect(screen.queryByRole('button', { name: 'Sang xe tiếp theo' })).toBeNull();
+      expect(truck(1)).toHaveAccessibleName(/chưa mở/);
+      fireEvent.click(truck(1));
+      await tick();
+      expect(spoken).toContain(PHRASES.notYet);
+      expect(tile(L1)).not.toBeNull();
+      expect(document.body.textContent).not.toMatch(/₫|thanh toán|mua/i);
+    });
+
+    it('progress from further on is kept, but the demo opens on truck 1 with lessons from it', async () => {
+      const b = demo();
+      const far = p({ completed: doneUpTo(2), misses: { [first(1)]: 9 }, path: { start: 2, hidden: [], at: 9 }, today: { day: '2020-01-01', at: 1, ids: [first(2)], done: [] } });
+      b.cloud.an = far;
+      await open(b);
+      await tick(3000);
+      expect(count(16)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /bài mới/ })).toBeNull();
+      expect((b.cloud.an as Progress).completed).toEqual(far.completed);
+      expect((b.cloud.an as Progress).path.start).toBe(2);
+    });
+
+    it('the list of the day drops lessons that are not in the demo', async () => {
+      const b = demo();
+      const now = new Date();
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      b.cloud.an = p({ today: { day, at: Date.now(), ids: [first(2)], done: [] } });
+      await open(b);
+      expect(screen.getByRole('button', { name: `${WORLD1[0].title} — bài mới` })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Học bài tiếp theo' }));
+      await tick();
+      expect(document.querySelector('.map')).toBeNull();
+    });
+
+    it('the parent area cannot open other trucks', async () => {
+      const b = demo();
+      b.cloud.an = p({});
+      await open(b);
+      await openParentArea();
+      expect(screen.queryByRole('region', { name: /chọn xe/ })).toBeNull();
+      expect(screen.getByRole('combobox').querySelectorAll('option')).toHaveLength(1);
+    });
+
+    it('a grant arrives when the app is shown again, and the list of the day is made anew', async () => {
+      const b = demo();
+      b.cloud.an = p({ completed: doneUpTo(1) });
+      await open(b);
+      expect(tile(first(1))).toBeNull();
+      b.access.an = { grant: 'paid' };
+      await back();
+      expect(tile(first(1))).toHaveClass('hit-current');
+      expect(screen.getByRole('button', { name: `${WORLDS[1].lessons[0].title} — bài mới` })).toBeInTheDocument();
+    });
+
+    it('a block during a lesson waits until the child is back on the map', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({ completed: doneUpTo(1) });
+      await open(b);
+      fireEvent.click(screen.getByRole('button', { name: 'Học bài tiếp theo' }));
+      await tick();
+      b.access.an = { grant: 'paid', blocked: true };
+      await back();
+      expect(document.querySelector('.map')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: /bản đồ|Thoát|Về/i }));
+      await tick();
+      expect(tile(L1)).not.toBeNull();
+      expect(truck(1)).toHaveAccessibleName(/chưa mở/);
+    });
+
+    it('a failed check keeps the last answer', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({ completed: doneUpTo(1) });
+      await open(b);
+      b.noAccessAnswer = true;
+      await back();
+      expect(tile(first(1))).toHaveClass('hit-current');
+    });
+
+    it('without a network the full version works for 30 days, then the app asks to go online', async () => {
+      rememberAccount(AN);
+      await saveProgress(p({ completed: doneUpTo(1) }), 'an');
+      const b = new Fake(AN);
+      b.offline = true;
+      rememberAccess('an', { ...NO_ACCESS, grant: 'paid' }, Date.now() - 29 * DAY);
+      const view = await open(b);
+      expect(tile(first(1))).toHaveClass('hit-current');
+      view.unmount();
+      rememberAccess('an', { ...NO_ACCESS, grant: 'paid' }, Date.now() - 31 * DAY);
+      await open(b);
+      await tick(6000);
+      expect(tile(first(1))).toBeNull();
+      expect(screen.getByText(/kết nối mạng để mở lại/)).toBeInTheDocument();
+      b.offline = false;
+      fireEvent(window, new Event('online'));
+      await tick();
+      expect(tile(first(1))).toHaveClass('hit-current');
+    });
+
+    it('a full account on a new device never sees the demo first', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({ completed: doneUpTo(1) });
+      const quick = b.readAccess.bind(b);
+      b.readAccess = async (u) => { await new Promise((r) => setTimeout(r, 2000)); return quick(u); };
+      await open(b);
+      expect(screen.getByRole('status')).toHaveTextContent('Đang tải');
+      await tick(2500);
+      expect(tile(first(1))).toHaveClass('hit-current');
     });
   });
 
