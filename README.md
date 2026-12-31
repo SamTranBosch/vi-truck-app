@@ -27,12 +27,17 @@ as a file (move a child to a new device), reset.
 Sign-in is required when `.env.production` has the four Firebase values (public identifiers, not secrets); setup steps: `docs/GOOGLE_LOGIN_SETUP.md`.
 Every account has the same lessons and its own progress. The app plays from the copy on the device (`xe-hoc-chu:progress:<uid>`),
 so it works offline, and merges it with the Firestore document `progress/<uid>` (`src/lib/sync.ts`, `src/lib/merge.ts`): finished
-lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
+lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Progress and access are stored there, no
 name or email. Sign-out is in the parent area. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
 
 **Learning path.** The 96 lessons are shared, but every account has its own way through them (`src/lib/path.ts`): a starting truck picked
 at the first sign-in, lessons the parent took out, and "Bài hôm nay", a daily list of up to two finished lessons with 3+ mistakes since
 their last review plus the next new lesson. Parents change it in the parent area under "Lộ trình học".
+
+**Demo and full version.** With accounts on, everyone starts with the demo: the first truck. An admin opens the full version for an
+account, for free or after a bank transfer, and can take it back or block the account (a block overrides everything; progress is kept).
+Parents find the price, a bank QR and their account code in the parent area; admins find "Quản lý quyền" there. The app checks at every
+start and works offline for 30 days after the last check. Setup and daily use: `docs/GOOGLE_LOGIN_SETUP.md`, part 6.
 
 ## Voice sets (switchable in the app)
 Clips live in one folder per voice set, `public/audio/<set-id>/`, listed in `public/audio/voices.json`. The sets are defined in
@@ -119,7 +124,7 @@ understands intent. For that, ask Claude Code for the `security-reviewer` agent.
 Workflows in `.github/workflows/`:
 | File | Runs on | Does |
 |---|---|---|
-| `ci.yml` | every push / PR | `npm ci`, typecheck, 153 tests, production build |
+| `ci.yml` | every push / PR | `npm ci`, typecheck, tests, production build, database rules on the emulator |
 | `security.yml` | every PR, push to `main`, Mondays | security checks, see above |
 | `pages.yml` | push to `main` | test + build + publish `dist/` to GitHub Pages |
 | `docker.yml` | push to `main`, tags `v*` | builds the Docker image and pushes `ghcr.io/<owner>/<repo>:latest` / `:<sha>` / `:<version>` |

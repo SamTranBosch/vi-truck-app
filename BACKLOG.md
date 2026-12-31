@@ -59,6 +59,8 @@ A web app that teaches Vietnamese to a 5-year-old. Each truck picture is covered
 ### Product
 - [ ] Simple parent view: progress, time played, weak sounds
 - [x] Accounts and cloud sync (Google sign-in, one child per account; several children per account is not done)
+- [x] Demo (first truck) and full version: admin grants, blocking, bank transfer confirmed by hand
+- [ ] Before selling: commercial terms of the voice provider and permission of the textbook publisher (see above and "Licensing")
 - [ ] Original truck illustrations (commission or generate), layered so the masks work; no copyrighted characters
 - [ ] Android and laptop testing pass
 

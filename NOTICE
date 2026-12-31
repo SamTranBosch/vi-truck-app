@@ -4,6 +4,8 @@ Pictures in src/assets/noto/*.svg are Noto Emoji by Google, licensed under the A
 (https://github.com/googlefonts/noto-emoji). They were extracted from the @svgmoji/noto sprite
 (MIT) with scripts/extract-pics.mjs. 1faba.svg (nest) is original artwork for this project.
 
+QR codes are made with qrcode-generator by Kazuhiko Arase (MIT). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
+
 Fonts: Baloo 2 and Andika (SIL Open Font License 1.1) via @fontsource.
 
 The lesson wording, the fire-truck drawing, the mascot and the sounds are original to this project.
