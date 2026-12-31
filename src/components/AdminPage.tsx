@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { accountCode, CODE_PREFIX, normalizeCode, type Access, type Action } from '../lib/access';
 import type { AccessStore, HistoryEntry } from '../lib/accessStore';
-import { parseSale, type Sale } from '../lib/vietqr';
+import { formatPrice, parseSale, type Sale } from '../lib/vietqr';
 
 interface Found {
   uid: string;
@@ -14,12 +14,12 @@ const ACTION: Record<Action, string> = { free: 'Cấp miễn phí', paid: 'Đã 
 const GRANT: Record<Access['grant'], string> = { none: 'Bản dùng thử', free: 'Bản đầy đủ (miễn phí)', paid: 'Bản đầy đủ (đã thanh toán)' };
 
 /** For admins: open, take back or block the full version of one account, and set the price. The database checks who is an admin. */
-export function AdminPage({ store, onClose }: { store: AccessStore; onClose: () => void }) {
+export function AdminPage({ uid, store, onClose }: { uid: string; store: AccessStore; onClose: () => void }) {
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Quản lý quyền">
       <div className="modal-card admin">
         <h2>Quản lý quyền</h2>
-        <Accounts store={store} />
+        <Accounts uid={uid} store={store} />
         <SaleForm store={store} />
         <div className="modal-actions">
           <button type="button" className="btn btn-go" onClick={onClose}>Đóng</button>
@@ -29,7 +29,7 @@ export function AdminPage({ store, onClose }: { store: AccessStore; onClose: () 
   );
 }
 
-function Accounts({ store }: { store: AccessStore }) {
+function Accounts({ uid, store }: { uid: string; store: AccessStore }) {
   const [typed, setTyped] = useState('');
   const [found, setFound] = useState<Found | null>(null);
   const [error, setError] = useState('');
@@ -101,12 +101,13 @@ function Accounts({ store }: { store: AccessStore }) {
       {found && (
         <section aria-label="Tài khoản tìm thấy">
           <h3 className="code">{CODE_PREFIX + found.code}</h3>
+          {found.uid === uid && <p>Đây là tài khoản của bạn, không thể tự chặn.</p>}
           <p>{found.access.blocked ? `Đang bị chặn. Khi bỏ chặn: ${GRANT[found.access.grant].toLowerCase()}.` : GRANT[found.access.grant]}</p>
           <div className="modal-actions">
             {button('paid', 'btn-sky')}
             {button('free', 'btn-sky')}
             {found.access.grant !== 'none' && button('remove', confirm === 'remove' ? 'btn-danger' : 'btn-light')}
-            {found.access.blocked ? button('unblock', 'btn-light') : button('block', confirm === 'block' ? 'btn-danger' : 'btn-light')}
+            {found.access.blocked ? button('unblock', 'btn-light') : found.uid !== uid && button('block', confirm === 'block' ? 'btn-danger' : 'btn-light')}
           </div>
           {found.history.length > 0 && (
             <ul className="small" aria-label="Lịch sử">
@@ -134,7 +135,7 @@ function SaleForm({ store }: { store: AccessStore }) {
   const [values, setValues] = useState(EMPTY);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [saved, setSaved] = useState('');
 
   useEffect(() => {
     let alive = true;
@@ -150,10 +151,10 @@ function SaleForm({ store }: { store: AccessStore }) {
   }, [store]);
 
   const save = async () => {
-    setSaved(false);
+    setSaved('');
     setError('');
     const sale = parseSale({
-      price: /^[\d.,\s]+$/.test(values.price) ? Number(values.price.replace(/\D/g, '')) : NaN,
+      price: /^(\d+|\d{1,3}([., ]\d{3})+)$/.test(values.price.trim()) ? Number(values.price.replace(/\D/g, '')) : NaN,
       bankBin: values.bankBin.trim(),
       bankName: values.bankName.trim(),
       accountNumber: values.accountNumber.replace(/\s/g, ''),
@@ -163,7 +164,7 @@ function SaleForm({ store }: { store: AccessStore }) {
     setReady(false);
     try {
       await store.saveSale(sale);
-      setSaved(true);
+      setSaved(formatPrice(sale.price));
     } catch {
       setError('Chưa lưu được. Hãy kiểm tra mạng rồi thử lại.');
     }
@@ -181,12 +182,12 @@ function SaleForm({ store }: { store: AccessStore }) {
             value={values[key]}
             inputMode={key === 'price' || key === 'bankBin' ? 'numeric' : undefined}
             autoComplete="off"
-            onChange={(e) => { setSaved(false); setValues({ ...values, [key]: e.target.value }); }}
+            onChange={(e) => { setSaved(''); setValues({ ...values, [key]: e.target.value }); }}
           />
         </label>
       ))}
       {error && <p role="alert">{error}</p>}
-      {saved && <p role="status">Đã lưu.</p>}
+      {saved && <p role="status">Đã lưu. Giá: {saved}</p>}
       <button type="submit" className="btn btn-sky" disabled={!ready}>Lưu giá và ngân hàng</button>
     </form>
   );

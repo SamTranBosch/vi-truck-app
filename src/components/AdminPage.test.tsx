@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { accountCode } from '../lib/access';
 import { FakeStore } from '../test/fakeStore';
 import { AdminPage } from './AdminPage';
 
@@ -14,7 +15,7 @@ async function find(code: string) {
 beforeEach(() => {
   s = new FakeStore();
   s.codes = { BA7816BF: 'abc' };
-  render(<AdminPage store={s} onClose={() => {}} />);
+  render(<AdminPage uid="boss" store={s} onClose={() => {}} />);
 });
 
 describe('AdminPage', () => {
@@ -50,6 +51,14 @@ describe('AdminPage', () => {
     await waitFor(() => expect(state()).toHaveTextContent('Bản đầy đủ (đã thanh toán)'));
   });
 
+  it('an admin cannot block their own account and lose this page', async () => {
+    const code = await accountCode('boss');
+    s.codes[code] = 'boss';
+    await find(code);
+    await waitFor(() => expect(state()).toHaveTextContent('Đây là tài khoản của bạn'));
+    expect(screen.queryByRole('button', { name: 'Chặn' })).toBeNull();
+  });
+
   it('removes only after a confirmation', async () => {
     s.access.abc = { grant: 'free' };
     await find('BA7816BF');
@@ -81,5 +90,10 @@ describe('AdminPage', () => {
     type('Tên chủ tài khoản', 'NGUOI THU');
     fireEvent.click(button('Lưu giá và ngân hàng'));
     await waitFor(() => expect(s.sale).toEqual({ price: 199000, bankBin: '970436', bankName: 'Ngân hàng Thử', accountNumber: '1234567', accountName: 'NGUOI THU' }));
+    expect(screen.getByRole('status')).toHaveTextContent('199.000 ₫');
+    type('Giá (đồng)', '199000.00'); // not 19,900,000
+    fireEvent.click(button('Lưu giá và ngân hàng'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hãy điền đủ');
+    expect(s.sale!.price).toBe(199000);
   });
 });

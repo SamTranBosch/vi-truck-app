@@ -84,6 +84,20 @@ describe('access', () => {
     await assertSucceeds(change('boss', 'ca', { grant: 'none', blocked: true }, { action: 'block' }, 'h1'));
   });
 
+  it('a blocked admin is no longer an admin; nobody blocks their own account', async () => {
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore() as unknown as Firestore, 'admins/boss2'), { ok: true }));
+    await assertSucceeds(getDoc(doc(as('boss2'), 'access/an')));
+    await assertFails(change('boss', 'boss', { grant: 'none', blocked: true }, { action: 'block' }));
+    await assertSucceeds(change('boss', 'boss2', { grant: 'none', blocked: true }, { action: 'block' }));
+    await assertFails(change('boss2', 'boss2', { grant: 'none', blocked: false }, { action: 'unblock' }, 'h2'));
+    await assertFails(change('boss2', 'bi', { grant: 'free', blocked: false }, { action: 'free' }, 'h2'));
+    await assertFails(getDoc(doc(as('boss2'), 'access/an')));
+    await assertFails(setDoc(doc(as('boss2'), 'settings/sale'), SALE));
+    // an admin with an ordinary record keeps working
+    await assertSucceeds(change('boss', 'boss', { grant: 'free', blocked: false }, { action: 'free' }, 'h3'));
+    await assertSucceeds(getDoc(doc(as('boss'), 'access/an')));
+  });
+
   it('every change needs a new, true history entry', async () => {
     const free = { grant: 'free', blocked: false };
     await assertFails(change('boss', 'bi', free, null));
@@ -154,4 +168,6 @@ describe('sale settings', () => {
 it('everything else is closed, also for admins', async () => {
   await assertFails(getDoc(doc(as('boss'), 'other/x')));
   await assertFails(setDoc(doc(as('boss'), 'settings/other'), { a: 1 }));
+  await assertFails(setDoc(doc(as('boss'), 'settings/other'), SALE));
+  await assertFails(getDoc(doc(as('boss'), 'settings/other')));
 });

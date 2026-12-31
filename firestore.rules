@@ -2,7 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
-      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        && !isBlocked(request.auth.uid);
+    }
+
+    function isBlocked(uid) {
+      return exists(/databases/$(database)/documents/access/$(uid))
+        && get(/databases/$(database)/documents/access/$(uid)).data.blocked == true;
     }
 
     // One progress record per account; only that account can read or change it.
@@ -32,7 +39,7 @@ service cloud.firestore {
       function fits(action, was, now) {
         return (action in ['free', 'paid'] && now.grant == action && now.blocked == was.blocked)
           || (action == 'remove' && now.grant == 'none' && now.blocked == was.blocked)
-          || (action == 'block' && now.grant == was.grant && now.blocked == true)
+          || (action == 'block' && uid != request.auth.uid && now.grant == was.grant && now.blocked == true)
           || (action == 'unblock' && now.grant == was.grant && now.blocked == false);
       }
 

@@ -41,7 +41,11 @@ describe('security checks', () => {
       [`allow get: if ${own}\n    }`, `allow read, write: if ${own}\n    }`], // making yourself an admin
       ['allow get: if isAdmin();', 'allow get: if request.auth != null;'],
       ['allow create: if isAdmin() && isTrueEntry();', 'allow create, delete: if isAdmin() && isTrueEntry();'],
-      ['exists(/databases/$(database)/documents/admins/$(request.auth.uid));', 'true;'],
+      ['      return request.auth != null\n        && exists(', '      return true || exists('],
+      ['function isAdmin()', 'function isAdmin () { return true; }\n    function isAdmin()'],
+      [`allow read, write: if ${own}`, `allow read, write: if ${own}\n      match /settings/sale { }\n      allow get: if request.auth != null;`],
+      [`allow read, write: if ${own}`, `allow read, write: if ${own}\n      match /codes/{code} { }\n      allow get: if isAdmin();`],
+      ['match /settings/sale {', 'match /settings/{any=**} {'],
       ['match /settings/sale {', 'match /{any=**} {'],
     ];
     for (const [from, to] of loosened) {

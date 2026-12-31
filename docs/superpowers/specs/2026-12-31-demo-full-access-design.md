@@ -26,5 +26,5 @@ unlocks by itself: needs a merchant account, a server and more security work.
 - The QR is drawn inside the app; no outside QR service is contacted.
 - An access change never interrupts a lesson: it applies when the child is back on the map.
 - Demo accounts are not asked for a starting truck. Their daily list uses the first truck only.
-- Admins have the full version, unless blocked. Remove and Block ask for confirmation.
+- Admins have the full version, unless blocked. A blocked admin loses the admin rights too; nobody can block their own account. Remove and Block ask for confirmation.
 - Without accounts (no Firebase settings) nothing changes: everything is open.

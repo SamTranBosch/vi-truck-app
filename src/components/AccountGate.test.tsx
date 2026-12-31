@@ -278,7 +278,7 @@ describe('AccountGate', () => {
 
     it('progress from further on is kept, but the demo opens on truck 1 with lessons from it', async () => {
       const b = demo();
-      const far = p({ completed: doneUpTo(2), misses: { [first(1)]: 9 }, path: { start: 2, hidden: [], at: 9 }, today: { day: '2020-01-01', at: 1, ids: [first(2)], done: [] } });
+      const far = p({ completed: doneUpTo(2), misses: { [first(1)]: 9 }, path: { start: 2, hidden: [], at: 9 }, today: { day: '2020-01-01', at: 1, ids: [first(2)], done: [], demo: false } });
       b.cloud.an = far;
       await open(b);
       await tick(3000);
@@ -292,7 +292,7 @@ describe('AccountGate', () => {
       const b = demo();
       const now = new Date();
       const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      b.cloud.an = p({ today: { day, at: Date.now(), ids: [first(2)], done: [] } });
+      b.cloud.an = p({ today: { day, at: Date.now(), ids: [first(2)], done: [], demo: false } });
       await open(b);
       expect(screen.getByRole('button', { name: `${WORLD1[0].title} — bài mới` })).toBeInTheDocument();
       fireEvent.click(screen.getByRole('button', { name: 'Học bài tiếp theo' }));
@@ -333,6 +333,37 @@ describe('AccountGate', () => {
       await back();
       expect(tile(first(1))).toHaveClass('hit-current');
       expect(screen.getByRole('button', { name: `${WORLDS[1].lessons[0].title} — bài mới` })).toBeInTheDocument();
+    });
+
+    it('a grant given while the app was closed also gives a new list of the day', async () => {
+      const b = demo();
+      b.cloud.an = p({ path: { start: 2, hidden: [], at: 9 } });
+      const view = await open(b);
+      await tick(3000);
+      expect((b.cloud.an as Progress).today?.ids).toEqual([L1]);
+      view.unmount();
+      b.access.an = { grant: 'paid' };
+      await open(b);
+      await tick(3000);
+      expect((b.cloud.an as Progress).today?.ids).toEqual([first(2)]);
+    });
+
+    it('a list from a device whose clock is ahead is replaced once, not again and again', async () => {
+      const b = demo();
+      b.cloud.an = p({});
+      const view = await open(b);
+      await tick(3000);
+      const day = (b.cloud.an as Progress).today!.day;
+      view.unmount();
+      await saveProgress(emptyProgress(), 'an');
+      b.cloud.an = p({ today: { day, at: Date.now() + 3_600_000, ids: [first(2)], done: [], demo: false } });
+      let uploads = 0;
+      const merge = b.mergeRemote.bind(b);
+      b.mergeRemote = async (u, m) => { uploads++; return merge(u, m); };
+      await open(b);
+      for (let i = 0; i < 60; i++) await tick(1000); // in steps, so that the screen updates in between
+      expect(uploads).toBeLessThanOrEqual(3);
+      expect((b.cloud.an as Progress).today?.ids).toEqual([L1]);
     });
 
     it('a block during a lesson waits until the child is back on the map', async () => {

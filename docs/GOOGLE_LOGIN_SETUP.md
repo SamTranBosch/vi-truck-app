@@ -32,7 +32,8 @@ Do the steps in this order. **Merging to `main` puts the app live, and from then
    The version of the app that is live now keeps working with them.
 2. **Make yourself an admin:** Authentication -> **Users** -> copy your **User UID**. Firestore Database -> **Data** -> Start collection
    -> Collection ID `admins` -> Document ID = your User UID -> add any field, for example `ok` = `true` -> Save.
-   To remove an admin, delete the document.
+   To remove an admin, delete the document. Blocking an admin on the admin page also takes away the admin rights; nobody can block
+   their own account. If two admins block each other out, set `blocked` to `false` in `access/<User UID>` here in the console.
 3. **Merge to `main`** and wait for the deployment. Reload the app twice.
 4. **Set the price:** hold the gear -> **Quản lý quyền** -> "Giá và ngân hàng". The BIN is your bank's 6-digit NAPAS number. Then scan
    the QR of a demo account with your bank app and check name, amount and note **before** telling anyone. Until this is filled in,

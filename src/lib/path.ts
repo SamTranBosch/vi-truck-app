@@ -50,12 +50,22 @@ function reviewIds(worlds: World[], p: Progress): string[] {
     .slice(0, MAX_REVIEWS);
 }
 
-/** Makes the list once a day; returns the same object when today's list is there already. */
-export function withToday(p: Progress, worlds: World[], now = Date.now()): Progress {
+/**
+ * Makes the list once a day; returns the same object when today's list is there already. `worlds`: what the account may open.
+ * The list is also made anew when it holds lessons that are locked now, or was made in the demo and the account is full now.
+ */
+export function withToday(p: Progress, worlds: World[], now = Date.now(), demo = false): Progress {
   const day = dayKey(now);
-  if (p.today?.day === day) return p;
+  const old = p.today;
+  const open = (id: string) => worlds.some((w) => w.lessons.some((l) => l.id === id));
+  if (old?.day === day && old.ids.every(open) && (demo || !old.demo)) return p;
   const next = nextNew(worlds, p);
-  return { ...p, today: { day, at: now, ids: [...reviewIds(worlds, p), ...(next ? [next] : [])], done: [] } };
+  return { ...p, today: {
+    day,
+    // newer than the list it replaces, also when another device's clock is ahead: else a sync brings the old one back
+    at: Math.max(now, (old?.at ?? 0) + 1),
+    ids: [...reviewIds(worlds, p), ...(next ? [next] : [])], done: [], demo,
+  } };
 }
 
 /** `missesAtStart`: the mistake count when the lesson was opened, so mistakes made during a review count for the next one. */

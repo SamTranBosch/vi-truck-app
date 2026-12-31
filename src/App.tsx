@@ -152,7 +152,6 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   );
 
   // the list of the day: made after the first sync, and again when the app is opened on a new day
-  const wasFull = useRef<boolean | null>(null);
   const [day, setDay] = useState(() => dayKey());
   useEffect(() => {
     const onShow = () => setDay(dayKey());
@@ -161,13 +160,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   }, []);
   useEffect(() => {
     if (!uid || !firstSync || !settled || !progress?.welcomed || (full && needsStart(progress))) return;
-    const allowed = WORLDS.slice(0, trucks);
-    const opened = full && wasFull.current === false; // just got the full version: start with a list from all trucks
-    wasFull.current = full;
-    change((p) => {
-      const locked = p.today?.ids.some((id) => !allowed.some((w) => w.lessons.some((l) => l.id === id)));
-      return withToday(opened || locked ? { ...p, today: null } : p, allowed);
-    });
+    change((p) => withToday(p, WORLDS.slice(0, trucks), Date.now(), !full));
   }, [uid, firstSync, settled, full, trucks, progress, day, change]);
 
   // wrong answers are counted per lesson for the parent view

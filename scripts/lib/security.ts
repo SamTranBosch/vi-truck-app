@@ -22,14 +22,17 @@ const PHONE = /(?<![\w.])(?:\+84|0)[35789]\d{8}(?![\w.])/;
 const TYPED_IN = /\$\{\{[^}]*\b(inputs\.|github\.event\.|github\.head_ref)/;
 
 const OWN = 'request.auth != null && request.auth.uid == uid';
-const IS_ADMIN = 'return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));';
+const AGREED_BODY: Record<string, string> = {
+  isAdmin: 'return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid)) && !isBlocked(request.auth.uid);',
+  isBlocked: 'return exists(/databases/$(database)/documents/access/$(uid)) && get(/databases/$(database)/documents/access/$(uid)).data.blocked == true;',
+};
 /** Documents that others than their owner may use, and exactly how. What the named checks do is tested in test/rules/. */
 const AGREED_ACCESS: Record<string, string[]> = {
-  admins: [`allow get: if ${OWN};`],
-  access: [`allow get: if ${OWN};`, 'allow read: if isAdmin();', 'allow create, update: if isAdmin() && isRecordedChange();'],
-  history: ['allow read: if isAdmin();', 'allow create: if isAdmin() && isTrueEntry();'],
-  codes: ['allow get: if isAdmin();', 'allow create, update: if request.auth != null && isOwnCode();'],
-  settings: ['allow get: if request.auth != null;', 'allow create, update: if isAdmin() && isSale(request.resource.data);'],
+  '/admins/{uid}': [`allow get: if ${OWN};`],
+  '/access/{uid}': [`allow get: if ${OWN};`, 'allow read: if isAdmin();', 'allow create, update: if isAdmin() && isRecordedChange();'],
+  '/access/{uid}/history/{id}': ['allow read: if isAdmin();', 'allow create: if isAdmin() && isTrueEntry();'],
+  '/codes/{code}': ['allow get: if isAdmin();', 'allow create, update: if request.auth != null && isOwnCode();'],
+  '/settings/sale': ['allow get: if request.auth != null;', 'allow create, update: if isAdmin() && isSale(request.resource.data);'],
 };
 
 const isAppCode = (p: string) => (p.startsWith('src/') || p === 'index.html') && !/\.test\.tsx?$/.test(p) && !p.startsWith('src/test/');
@@ -61,16 +64,21 @@ export function checkFile(path: string, text: string): Finding[] {
     // comments become spaces, so positions still give the right line
     const code = text.replace(/\/\/.*/g, (c) => ' '.repeat(c.length));
     const lineAt = (i: number) => text.slice(0, i).split('\n').length;
-    for (const m of code.matchAll(/\ballow\b[^;]*;/g)) {
-      const allow = m[0].replace(/\s+/g, ' ');
-      const collection = [...code.slice(0, m.index).matchAll(/\bmatch\s+\/([\w-]*)/g)].pop()?.[1] ?? '';
-      const agreed = AGREED_ACCESS[collection];
-      const condition = allow.split(/: ?if /)[1] ?? '';
-      if (agreed ? !agreed.includes(allow) : !condition.includes('request.auth.uid == uid') || condition.includes('||'))
-        add('open-database', lineAt(m.index), 'Every allow must require request.auth.uid == uid, with no "or", so nobody can read another child\'s record. Agreed exceptions are listed in scripts/lib/security.ts.');
+    // walk through the blocks, so every allow is judged by the full path it stands in
+    const blocks: string[] = [];
+    for (const m of code.matchAll(/\bmatch\s+(\/\S+)\s*\{|\{|\}|\ballow\b[^;]*;/g)) {
+      if (m[0] === '}') blocks.pop();
+      else if (m[0].endsWith('{')) blocks.push(m[1] ?? '');
+      else {
+        const allow = m[0].replace(/\s+/g, ' ');
+        const agreed = AGREED_ACCESS[blocks.join('').replace('/databases/{database}/documents', '')];
+        const condition = allow.split(/: ?if /)[1] ?? '';
+        if (agreed ? !agreed.includes(allow) : !condition.includes('request.auth.uid == uid') || condition.includes('||'))
+          add('open-database', lineAt(m.index), 'Every allow must require request.auth.uid == uid, with no "or", so nobody can read another child\'s record. Agreed exceptions are listed in scripts/lib/security.ts.');
+      }
     }
-    for (const m of code.matchAll(/function isAdmin\(\)\s*\{([^}]*)\}/g))
-      if (m[1].replace(/\s+/g, ' ').trim() !== IS_ADMIN) add('open-database', lineAt(m.index), 'An admin is an account listed in admins/{uid}, and nothing else.');
+    for (const m of code.matchAll(/\bfunction\s+(isAdmin|isBlocked)\s*\([^)]*\)\s*\{([^}]*)\}/g))
+      if (m[2].replace(/\s+/g, ' ').trim() !== AGREED_BODY[m[1]]) add('open-database', lineAt(m.index), 'An admin is an account listed in admins/{uid} that is not blocked, and nothing else.');
   }
 
   if (name !== 'package-lock.json' && name !== 'security.test.ts')

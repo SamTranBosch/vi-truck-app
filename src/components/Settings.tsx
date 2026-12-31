@@ -83,7 +83,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
   const clips = audioClipCount();
   const shaky = shakyLessons(progress).map((s) => ({ ...s, lesson: lessons.find((l) => l.id === s.id) }));
 
-  if (adminOpen && store) return <AdminPage store={store} onClose={() => setAdminOpen(false)} />;
+  if (adminOpen && store && account && access?.admin) return <AdminPage uid={account.uid} store={store} onClose={() => setAdminOpen(false)} />;
 
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Dành cho phụ huynh">

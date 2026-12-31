@@ -16,6 +16,8 @@ export interface TodayPlan {
   at: number;
   ids: string[];
   done: string[];
+  /** made in the demo, so only from the first truck */
+  demo: boolean;
 }
 
 export interface Progress {
@@ -85,7 +87,7 @@ export function parseProgress(raw: unknown): Progress | null {
   const reviews: Progress['reviews'] = {};
   for (const [k, v] of Object.entries(d.reviews ?? {})) if (v && time(v.at)) reviews[k] = { at: v.at, misses: time(v.misses) };
   const t = d.today;
-  const today = t && typeof t.day === 'string' && Array.isArray(t.ids) ? { day: t.day, at: time(t.at), ids: strings(t.ids), done: strings(t.done) } : null;
+  const today = t && typeof t.day === 'string' && Array.isArray(t.ids) ? { day: t.day, at: time(t.at), ids: strings(t.ids), done: strings(t.done), demo: t.demo === true } : null;
   return {
     path: { start, hidden: strings(dp.hidden), at: time(dp.at) }, reviews, today,
     version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice, theme: d.theme === 'night' ? 'night' : 'day',
