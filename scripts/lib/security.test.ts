@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { checkFile } from './security';
 
@@ -26,6 +27,27 @@ describe('security checks', () => {
     expect(rules('firestore.rules', 'allow read: if true || request.auth.uid == uid;')).toEqual(['open-database']);
     expect(rules('firestore.rules', 'allow read;')).toEqual(['open-database']);
     expect(rules('firestore.rules', 'allow read:\n  if true;')).toEqual(['open-database']);
+  });
+
+  it('database: the real rules pass, and loosening any part of them is reported', () => {
+    const real = readFileSync('firestore.rules', 'utf8');
+    expect(rules('firestore.rules', real)).toEqual([]);
+    const own = 'request.auth != null && request.auth.uid == uid;';
+    const loosened: [string, string][] = [
+      [`allow read, write: if ${own}`, 'allow read, write: if isAdmin();'], // progress is private from admins too
+      [`allow read, write: if ${own}`, `allow read, write: if ${own}\n      allow get: if request.auth != null;`],
+      ['allow create, update: if isAdmin() && isRecordedChange();', 'allow create, update: if isAdmin();'],
+      ['allow create, update: if isAdmin() && isRecordedChange();', `allow create, update: if ${own}`],
+      [`allow get: if ${own}\n    }`, `allow read, write: if ${own}\n    }`], // making yourself an admin
+      ['allow get: if isAdmin();', 'allow get: if request.auth != null;'],
+      ['allow create: if isAdmin() && isTrueEntry();', 'allow create, delete: if isAdmin() && isTrueEntry();'],
+      ['exists(/databases/$(database)/documents/admins/$(request.auth.uid));', 'true;'],
+      ['match /settings/sale {', 'match /{any=**} {'],
+    ];
+    for (const [from, to] of loosened) {
+      expect(real).toContain(from);
+      expect(rules('firestore.rules', real.replace(from, () => to)), to).toContain('open-database');
+    }
   });
 
   it('personal data: e-mail addresses and phone numbers, without repeating them in the message', () => {

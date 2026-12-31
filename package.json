@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "audio:list": "tsx scripts/list-audio.ts",
     "audio:gen": "tsx scripts/gen-audio.ts",
-    "security": "tsx scripts/security-check.ts"
+    "security": "tsx scripts/security-check.ts",
+    "rules:test": "npx --yes firebase-tools@15.40.0 emulators:exec --only firestore --project demo-xe-hoc-chu \"vitest run --config test/rules/vitest.config.ts\""
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.12",

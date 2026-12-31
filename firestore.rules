@@ -1,9 +1,80 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
     // One progress record per account; only that account can read or change it.
     match /progress/{uid} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Who is an admin. Added by hand in the Firebase console, never by the app.
+    match /admins/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Demo or full version. Only admins change it, and every change comes with a history entry that says the same.
+    match /access/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isRecordedChange();
+
+      function isRecordedChange() {
+        let entry = /databases/$(database)/documents/access/$(uid)/history/$(request.resource.data.last);
+        let was = resource == null ? { 'grant': 'none', 'blocked': false } : resource.data;
+        return request.resource.data.keys().hasOnly(['grant', 'blocked', 'last'])
+          && !exists(entry)
+          && existsAfter(entry)
+          && fits(getAfter(entry).data.action, was, request.resource.data);
+      }
+      function fits(action, was, now) {
+        return (action in ['free', 'paid'] && now.grant == action && now.blocked == was.blocked)
+          || (action == 'remove' && now.grant == 'none' && now.blocked == was.blocked)
+          || (action == 'block' && now.grant == was.grant && now.blocked == true)
+          || (action == 'unblock' && now.grant == was.grant && now.blocked == false);
+      }
+
+      match /history/{id} {
+        allow read: if isAdmin();
+        allow create: if isAdmin() && isTrueEntry();
+
+        function isTrueEntry() {
+          return request.resource.data.keys().hasOnly(['action', 'by', 'at'])
+            && request.resource.data.by == request.auth.uid
+            && request.resource.data.at == request.time
+            && getAfter(/databases/$(database)/documents/access/$(uid)).data.last == id;
+        }
+      }
+    }
+
+    // Account code -> account, so that an admin can find who sent a payment. The code is computed from the account id.
+    match /codes/{code} {
+      allow get: if isAdmin();
+      allow create, update: if request.auth != null && isOwnCode();
+
+      function isOwnCode() {
+        return code == hashing.sha256(request.auth.uid).toHexString().upper()[0:8]
+          && request.resource.data.keys().hasOnly(['uid'])
+          && request.resource.data.uid == request.auth.uid
+          && (resource == null || resource.data.uid == request.auth.uid);
+      }
+    }
+
+    // Price and bank details, shown to parents.
+    match /settings/sale {
+      allow get: if request.auth != null;
+      allow create, update: if isAdmin() && isSale(request.resource.data);
+
+      function isSale(s) {
+        return s.keys().hasOnly(['price', 'bankBin', 'bankName', 'accountNumber', 'accountName'])
+          && s.price is int && s.price > 0 && s.price < 1000000000
+          && s.bankBin.matches('^[0-9]{6}$')
+          && s.accountNumber.matches('^[0-9A-Za-z]{1,19}$')
+          && s.bankName is string && s.bankName.size() <= 60
+          && s.accountName is string && s.accountName.size() <= 60;
+      }
     }
   }
 }
