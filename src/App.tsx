@@ -420,6 +420,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           account={account}
           synced={syncStatus === 'synced'}
           onSignOut={signOut}
+          access={access}
+          store={backend}
           onReset={() => {
             update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice, theme: progress.theme });
             setJustWiped(null);

@@ -2,8 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { DEVICE_VOICE, activeVoice, audioClipCount, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
 import type { Lesson, World } from '../content/types';
 import type { Account } from '../lib/account';
+import type { AccessStore } from '../lib/accessStore';
 import { restoreProgress } from '../lib/merge';
 import { setPath } from '../lib/path';
+import type { AccessState } from '../lib/useAccess';
+import { AdminPage } from './AdminPage';
+import { FullVersion } from './FullVersion';
 import { exportProgress, parseProgress, shakyLessons, type Progress } from '../lib/progress';
 
 interface Props {
@@ -24,15 +28,19 @@ interface Props {
   account?: Account;
   synced?: boolean;
   onSignOut?: () => Promise<void>;
+  /** demo or full version of the account */
+  access?: AccessState;
+  store?: AccessStore | null;
 }
 
 /** Parent area: sound on/off, back up / restore progress, start over. */
-export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut }: Props) {
+export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut, access, store = null }: Props) {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [leaveFailed, setLeaveFailed] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const [sets, setSets] = useState<VoiceSet[]>(() => voiceSets());
   useEffect(() => {
@@ -75,6 +83,8 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
   const clips = audioClipCount();
   const shaky = shakyLessons(progress).map((s) => ({ ...s, lesson: lessons.find((l) => l.id === s.id) }));
 
+  if (adminOpen && store) return <AdminPage store={store} onClose={() => setAdminOpen(false)} />;
+
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-label="Dành cho phụ huynh">
       <div className="modal-card">
@@ -98,6 +108,10 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
             </button>
             {leaveFailed && <p className="small" role="alert">Chưa đăng xuất được. Hãy kiểm tra mạng, mở lại ứng dụng rồi thử lại.</p>}
           </section>
+        )}
+        {account && access && <FullVersion uid={account.uid} access={access} store={store} />}
+        {access?.admin && store && (
+          <button type="button" className="btn btn-light" onClick={() => setAdminOpen(true)}>Quản lý quyền</button>
         )}
         {account && (
           <section className="path" aria-label="Lộ trình học">

@@ -1,11 +1,11 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { doc, getDoc, getFirestore, runTransaction } from 'firebase/firestore/lite';
-import { parseAccess } from './access';
+import { doc, getFirestore, runTransaction } from 'firebase/firestore/lite';
+import { createAccessStore } from './accessStore';
 import type { Backend } from './account';
 import type { FirebaseConfig } from './firebase-config';
 
-/** Google sign-in plus one Firestore document per account: progress/{uid}. Access rules: firestore.rules. */
+/** Google sign-in plus progress/{uid} and the access documents in Firestore. Access rules: firestore.rules. */
 export function createBackend(config: FirebaseConfig): Backend {
   const app = initializeApp(config);
   const auth = getAuth(app);
@@ -15,24 +15,21 @@ export function createBackend(config: FirebaseConfig): Backend {
   google.setCustomParameters({ prompt: 'select_account' });
 
   /** The database only answers a signed-in account, and the saved sign-in takes a moment to load. */
-  const signedInAs = async (uid: string) => {
+  const signedIn = async () => {
     await auth.authStateReady();
-    if (auth.currentUser?.uid !== uid) throw new Error('not signed in as this account');
+    if (!auth.currentUser) throw new Error('not signed in');
+    return auth.currentUser.uid;
   };
 
   return {
+    ...createAccessStore(db, signedIn),
     watch: (cb) => onAuthStateChanged(auth, (u) => cb(u && { uid: u.uid, name: u.displayName || u.email || 'Google' })),
     signIn: async () => {
       await signInWithPopup(auth, google);
     },
     signOut: () => signOut(auth),
-    readAccess: async (uid) => {
-      await signedInAs(uid);
-      const [access, admin] = await Promise.all([getDoc(doc(db, 'access', uid)), getDoc(doc(db, 'admins', uid))]);
-      return parseAccess(access.data(), admin.exists());
-    },
     mergeRemote: async (uid, merge) => {
-      await signedInAs(uid);
+      if ((await signedIn()) !== uid) throw new Error('not signed in as this account');
       const ref = doc(db, 'progress', uid);
       return runTransaction(db, async (tx) => {
         const merged = merge((await tx.get(ref)).data());

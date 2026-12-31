@@ -7,6 +7,7 @@ import { PHRASES } from '../content/phrases';
 import { NO_ACCESS, rememberAccess, type Access } from '../lib/access';
 import { setAudioBackend } from '../lib/audio';
 import { clearDeviceProgress, emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
+import { FakeStore } from '../test/fakeStore';
 import { AccountGate } from './AccountGate';
 
 const AN: Account = { uid: 'an', name: 'An' };
@@ -15,16 +16,16 @@ const L1 = WORLD1[0].id;
 const L2 = WORLD1[1].id;
 const COUNT = WORLD1.length;
 
-class Fake implements Backend {
+class Fake extends FakeStore implements Backend {
   cb: ((a: Account | null) => void) | null = null;
   cloud: Record<string, unknown> = {};
   next: Account = AN;
   error: unknown = null;
   offline = false;
-  /** accounts have the full version unless a test says otherwise */
-  access: Record<string, Partial<Access>> = {};
   noAccessAnswer = false;
-  constructor(public current: Account | null = null) {}
+  /** accounts have the full version unless a test says otherwise */
+  otherwise: Partial<Access> = { grant: 'free' };
+  constructor(public current: Account | null = null) { super(); }
   watch(cb: (a: Account | null) => void) {
     this.cb = cb;
     if (!this.offline) cb(this.current);
@@ -41,7 +42,7 @@ class Fake implements Backend {
   }
   async readAccess(uid: string): Promise<Access> {
     if (this.offline || this.noAccessAnswer) throw new Error('offline');
-    return { ...NO_ACCESS, ...(this.access[uid] ?? { grant: 'free' }) };
+    return super.readAccess(uid);
   }
   async mergeRemote(uid: string, merge: (r: unknown) => Progress) {
     if (this.offline) throw new Error('offline');
@@ -306,6 +307,21 @@ describe('AccountGate', () => {
       await openParentArea();
       expect(screen.queryByRole('region', { name: /chọn xe/ })).toBeNull();
       expect(screen.getByRole('combobox').querySelectorAll('option')).toHaveLength(1);
+    });
+
+    it('only admins get to the admin page', async () => {
+      const b = demo();
+      b.cloud.an = p({});
+      const view = await open(b);
+      await openParentArea();
+      expect(screen.getByRole('region', { name: 'Bản đầy đủ' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Quản lý quyền' })).toBeNull();
+      view.unmount();
+      b.access.an = { admin: true };
+      await open(b);
+      await openParentArea();
+      fireEvent.click(screen.getByRole('button', { name: 'Quản lý quyền' }));
+      expect(screen.getByRole('dialog', { name: 'Quản lý quyền' })).toBeInTheDocument();
     });
 
     it('a grant arrives when the app is shown again, and the list of the day is made anew', async () => {

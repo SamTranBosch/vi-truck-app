@@ -1,4 +1,4 @@
-import type { Access } from './access';
+import type { AccessStore } from './accessStore';
 import type { Progress } from './progress';
 
 export interface Account {
@@ -8,13 +8,11 @@ export interface Account {
 }
 
 /** The online service behind sign-in and sync. The real one is firebase.ts; tests use a fake. */
-export interface Backend {
+export interface Backend extends AccessStore {
   /** Calls back once the saved sign-in is known, then on every change. Returns a stop function. */
   watch(cb: (account: Account | null) => void): () => void;
   signIn(): Promise<void>;
   signOut(): Promise<void>;
-  /** Demo, full version or blocked, as the database has it now. */
-  readAccess(uid: string): Promise<Access>;
   /** Reads the account's record, saves what `merge` returns and resolves with it, as one step (no other device in between). */
   mergeRemote(uid: string, merge: (remote: unknown) => Progress): Promise<Progress>;
 }
