@@ -3,13 +3,15 @@
  * When no take is heard correctly the old clip stays and the word is listed: a person has to listen to it.
  *   npm run audio:retake -- --set nam-thuc-doan-dem --only "dê,vờ"      [--rounds 5]
  *   REPORT="$(cat issue.txt)" npm run audio:retake -- --report --summary out.md    (used by .github/workflows/sound-fix.yml)
+ * --replace: words with no take heard correctly get a new clip as well. For clips known to be bad (something extra in them): every
+ * take has the right length (scripts/vieneu_synth.py checks it), which the old clip may not have.
  * Needs what "npm run audio:gen" needs for VieNeu, and npm run asr:fetch. Raise CLIP_VERSION after it, or phones keep the old
  * clips (the workflow does that by itself).
  */
 import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { soundsLike } from '../src/lib/asr/same';
+import { sameRhyme, soundsLike } from '../src/lib/asr/same';
 import { parseReport } from '../src/lib/report';
 import { hearFile, loadRecognizer } from './lib/hear';
 import { readRegistry, runVieneu } from './lib/vieneu';
@@ -42,17 +44,19 @@ async function main() {
     // alone and cut out of a sentence: one of them often works where the other does not
     runVieneu(left.flatMap((c) => [0, 1].map((n) => ({ text: c.text, out: file(c.key, n), context: n === 1 }))), def.voice, def);
     left = left.filter((c) => {
-      const good = [0, 1].map((n) => file(c.key, n)).find((f) => existsSync(f) && soundsLike(hearFile(r, f), c.text, def.wording === 'north'));
-      if (!good) return true;
-      copyFileSync(good, join(process.cwd(), 'public', 'audio', def.id, `${c.key}.mp3`));
-      better.push(c.text);
-      return false;
+      const north = def.wording === 'north';
+      const made = [1, 0].map((n) => file(c.key, n)).filter((f) => existsSync(f));
+      const good = made.find((f) => { const h = hearFile(r, f); return soundsLike(h, c.text, north) || sameRhyme(h, c.text, north); });
+      if (good) better.push(c.text);
+      const use = good ?? (args.includes('--replace') ? made[0] : undefined);
+      if (use) copyFileSync(use, join(process.cwd(), 'public', 'audio', def.id, `${c.key}.mp3`));
+      return !good;
     });
   }
   const same = left.map((c) => c.text);
   rmSync(tmp, { recursive: true });
 
-  const lines = [`Voice: ${def.id}`, `Made again and heard correctly (${better.length}): ${better.join(', ') || '-'}`, `No take was heard correctly, the old clip stays (${same.length}): ${same.join(', ') || '-'}`];
+  const lines = [`Voice: ${def.id}`, `Made again and heard correctly (${better.length}): ${better.join(', ') || '-'}`, `No take was heard correctly, listen to these (${same.length}): ${same.join(', ') || '-'}`];
   console.log(lines.join('\n'));
   if (opt('summary')) writeFileSync(opt('summary'), `${lines.join('\n\n')}\n`);
 }

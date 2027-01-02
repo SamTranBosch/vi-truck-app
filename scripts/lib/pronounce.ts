@@ -37,21 +37,6 @@ export function loadOverrides(file: string): Overrides {
   }
 }
 
-/** Short plain-ASCII Vietnamese syllables that are also English words: the model may read them with an English voice. */
-const ENGLISH_LOOKALIKES = new Set(['hat', 'pin', 'sum', 'ben', 'but', 'hot', 'hop', 'tin', 'ban', 'cam', 'con', 'kip', 'dep', 'mit', 'sen', 'men']);
-
-/**
- * True when the model, given this text bare, may guess the language wrong and say it in English.
- * That happens with a lone vowel letter ("i" -> "ai"), a vần with no first consonant ("an", "in", "on", "up") and a few
- * syllables that are English words ("hat", "pin"). A word with a tone mark or a letter like ơ, ô, ê is unmistakably
- * Vietnamese, so it is false. These texts are spoken inside a Vietnamese carrier phrase and cut out (see vieneu_synth.py).
- */
-export function needsVietnameseContext(text: string): boolean {
-  const t = norm(text).toLowerCase();
-  if (!/^[a-z]+$/.test(t)) return false;
-  return /^[aeiouy]/.test(t) || ENGLISH_LOOKALIKES.has(t);
-}
-
 const SAC: Record<string, string> = { a: 'á', ă: 'ắ', â: 'ấ', e: 'é', ê: 'ế', i: 'í', o: 'ó', ô: 'ố', ơ: 'ớ', u: 'ú', ư: 'ứ', y: 'ý' };
 /** A syllable with no tone mark that ends in p, t, c or ch. No Vietnamese word looks like this; a vần in a lesson does. */
 const TONELESS_STOP = /(?<![\p{L}])([bcdđghklmnpqrstvx]*[aăâeêioôơuưy]*)([aăâeêioôơuưy])(ch|[ptc])(?![\p{L}])/giu;

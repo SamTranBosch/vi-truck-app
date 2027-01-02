@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shareHeard, soundsLike } from './same';
+import { sameRhyme, shareHeard, soundsLike } from './same';
 
 describe('soundsLike', () => {
   it('ignores spelling that does not change the sound', () => {
@@ -19,5 +19,15 @@ describe('shareHeard', () => {
     expect(shareHeard('bé Hà ở bờ hồ', 'bé hà bờ hồ')).toBeCloseTo(0.8);
     expect(shareHeard('cá cá', 'cá')).toBe(0.5);
     expect(shareHeard('cá', '')).toBe(0);
+  });
+});
+
+describe('sameRhyme', () => {
+  it('accepts a consonant heard in front of a bare vần, and nothing else', () => {
+    expect(sameRhyme('cấp', 'âp')).toBe(true);
+    expect(sameRhyme('con', 'on')).toBe(true);
+    expect(sameRhyme('cập', 'âp')).toBe(false);
+    expect(sameRhyme('là ấp', 'âp')).toBe(false);
+    expect(sameRhyme('ca', 'ba')).toBe(false);
   });
 });
