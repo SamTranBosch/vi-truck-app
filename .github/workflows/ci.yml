@@ -18,6 +18,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check that the version was raised
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --depth=1 origin "$GITHUB_BASE_REF"
+          npm run version:check -- FETCH_HEAD
       - run: npm run typecheck
       - run: npm test
       - run: npm run build

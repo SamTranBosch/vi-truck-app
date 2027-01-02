@@ -267,6 +267,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
           <ConfirmButton className="btn-danger" label="Chơi lại từ đầu" confirm="Chắc chắn xoá hết?" onConfirm={() => { onReset(); setMsg('Đã xoá tiến độ.'); }} />
           <button type="button" className="btn btn-go" onClick={onClose}>Xong</button>
         </div>
+        <p className="small">Phiên bản {__APP_VERSION__}</p>
       </div>
     </div>
   );

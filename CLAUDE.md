@@ -11,6 +11,7 @@ npm run dev          # http://localhost:5173, no sign-in unless VITE_FIREBASE_* 
 npm run typecheck
 npm test             # everything; one file: npx vitest run src/lib/audio.test.ts
 npm run build        # typecheck + dist/; the service worker only works on the built version
+npm run version:check  # a pull request must raise the version: npm version patch|minor --no-git-tag-version
 npm run security     # project security rules: outside hosts, trackers, database access, personal data, workflows
 npm run audio:list   # every text the app can say, with its clip file name
 npm run asr:fetch    # speech model for "Kiểm tra phát âm" into public/asr/ (40 MB, not in git)
@@ -55,6 +56,7 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
   the newest device's value; add a rule there if that is wrong for the field.
 - **An account sees only its own data.** Never show, count or offer what another account, or the device without an account, has:
   not as a hint or a question either. Anything kept on the device for an account has its uid in the key.
+- **Every pull request raises the version** in `package.json` (patch for a fix, minor for a feature). CI checks it; the parent area shows it.
 - **Lesson ids are stored in children's progress.** Never rename or reuse one.
 - **Each world has exactly 16 lessons** (the 4 x 4 mud grid).
 
