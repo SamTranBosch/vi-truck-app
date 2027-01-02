@@ -13,6 +13,8 @@ npm test             # everything; one file: npx vitest run src/lib/audio.test.t
 npm run build        # typecheck + dist/; the service worker only works on the built version
 npm run security     # project security rules: outside hosts, trackers, database access, personal data, workflows
 npm run audio:list   # every text the app can say, with its clip file name
+npm run asr:fetch    # speech model for "Kiểm tra phát âm" into public/asr/ (40 MB, not in git)
+npm run audio:check -- --set nam-thuc-doan-dem --only "ca,cà"   # what a speech recogniser hears in the clips
 npx tsx .claude/skills/lesson-voice/scripts/check-coverage.ts   # which voice clips are missing, per voice set
 ```
 CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pull request (see README, "Security checks"). A push to `main` deploys to GitHub Pages, so `main` is live.
@@ -27,6 +29,7 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 | `src/content/pictures.ts` | word -> emoji -> bundled Noto SVG (`src/assets/noto/`) |
 | `src/lib/vietnamese.ts` | syllable parser; quiz answers are computed from it |
 | `src/lib/audio.ts` | clip player, fallback to the phone's voice, sound effects |
+| `src/lib/asr/`, `SpeechCheck.tsx` | speech recognition on the phone, for the parent area |
 | `src/lib/progress.ts`, `merge.ts`, `sync.ts`, `path.ts` | progress, merging devices, cloud sync, learning path |
 | `src/components/activities/` | one component per activity type |
 | `src/styles.css`, `src/lib/theme.ts` | all styling; day and night colours are tokens |
@@ -36,6 +39,7 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 ## Rules that are easy to break
 - **A changed text loses its voice.** A clip's file name is made from the exact text, so editing any spoken line (even punctuation)
   means new clips in every voice set. Until then the phone's own voice reads it, or nothing does.
+- **A clip that is made again** (same text, new sound) needs a higher `CLIP_VERSION` in `src/lib/clip-version.ts`, or phones keep playing the old one.
 - **Words must be decodable.** `read` lines use only letters, vần and tones taught up to that lesson. The tests check it; when one
   fails, change the word, not the test.
 - **Do not type quiz answers.** They are computed from the words by `vietnamese.ts`.

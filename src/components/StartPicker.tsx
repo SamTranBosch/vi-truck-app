@@ -7,7 +7,7 @@ export function StartPicker({ name, worlds, onPick }: { name: string; worlds: Wo
     <main className="welcome">
       <div className="modal-card start-picker">
         <h2>{name} bắt đầu từ đâu?</h2>
-        <p className="small">Dành cho phụ huynh. Các xe trước vẫn mở để ôn. Có thể đổi sau: giữ nút ⚙️.</p>
+        <p className="small">Dành cho phụ huynh. Các xe trước vẫn mở để ôn. Có thể đổi sau: giữ nút ⚙️ hoặc chạm nhanh 3 lần.</p>
         {worlds.map((w, i) => (
           <button key={w.id} type="button" className="btn btn-light start-row" onClick={() => onPick(i)}>
             <Pic emoji={w.icon} className="pic-ui" />

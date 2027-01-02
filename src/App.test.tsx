@@ -279,6 +279,30 @@ describe('App flow', () => {
     expect(screen.getByLabelText('Đã lau 0 trên 16 mảnh bùn')).toBeInTheDocument();
   });
 
+  it('a phone that interrupts a long press does not lock the parent out: three quick taps open the settings too', async () => {
+    await boot();
+    const gear = screen.getByRole('button', { name: /phụ huynh/ });
+    const tap = async () => { fireEvent.pointerDown(gear); await tick(80); fireEvent.pointerUp(gear); await tick(200); };
+    // Chrome on iPhone opens its picture menu during the press and cancels the touch
+    fireEvent.pointerDown(gear);
+    await tick(500);
+    fireEvent.pointerCancel(gear);
+    await tick(2000);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await tap();
+    await tap();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await tap();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('three slow taps (a child) do not open the settings', async () => {
+    await boot();
+    const gear = screen.getByRole('button', { name: /phụ huynh/ });
+    for (let i = 0; i < 3; i++) { fireEvent.pointerDown(gear); await tick(80); fireEvent.pointerUp(gear); await tick(1500); }
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('parent mode can jump to any truck and open any lesson; the child sees them locked until then', async () => {
     await boot();
     const chips = screen.getAllByRole('button', { name: /chưa mở/ });

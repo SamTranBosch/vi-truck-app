@@ -44,7 +44,7 @@ export function readSay(line: string): string {
   return readWords(line).join(' ');
 }
 
-function activitySpeech(a: Activity): string[] {
+export function activitySpeech(a: Activity): string[] {
   switch (a.type) {
     case 'meet':
       return a.words;

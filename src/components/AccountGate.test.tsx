@@ -139,34 +139,50 @@ describe('AccountGate', () => {
 
   describe('progress already on the device', () => {
     beforeEach(() => saveProgress(p({ completed: { [L1]: 1 } })));
+    const move = () => screen.queryByRole('button', { name: /Chuyển 1 bài vào tài khoản/ });
 
-    it('moves into the account when it is theirs, even if the account was reset before', async () => {
+    it('never gets in the way: each account opens its own lessons at once, and the old progress stays', async () => {
+      const b = new Fake(AN);
+      b.cloud.an = p({});
+      b.cloud.bi = p({ completed: { [L1]: 1, [L2]: 2 } });
+      const view = await open(b);
+      expect(count(0)).toBeInTheDocument();
+      view.unmount();
+      rememberAccount(null);
+      b.current = BI;
+      await open(b);
+      expect(count(2)).toBeInTheDocument();
+      expect(parseProgress(localStorage.getItem(STORAGE_KEY))?.completed).toEqual({ [L1]: 1 });
+    });
+
+    it('a new account starts by picking its own truck, not with somebody else\'s lessons', async () => {
+      await open(new Fake(AN));
+      expect(screen.getByRole('heading', { name: 'An bắt đầu từ đâu?' })).toBeInTheDocument();
+    });
+
+    it('can be moved into the account from the parent area, after a second tap, even if the account was reset before', async () => {
       const b = new Fake(AN);
       b.cloud.an = p({ resetAt: 500, updatedAt: 500 });
       await open(b);
-      fireEvent.click(screen.getByRole('button', { name: /Đúng/ }));
-      await tick();
+      await openParentArea();
+      fireEvent.click(move()!);
+      expect(count(0)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: /Chắc chắn là của An/ }));
+      await tick(3000);
       expect(count(1)).toBeInTheDocument();
       expect(Object.keys((b.cloud.an as Progress).completed)).toEqual([L1]);
       expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+      expect(move()).toBeNull();
     });
+  });
 
-    it('stays on the device when it is not theirs, and the same account is not asked again', async () => {
-      const b = new Fake(AN);
-      b.cloud.an = p({}); // has seen the welcome screen
-      const view = await open(b);
-      fireEvent.click(screen.getByRole('button', { name: /Không/ }));
-      await tick();
-      expect(count(0)).toBeInTheDocument();
-      expect(parseProgress(localStorage.getItem(STORAGE_KEY))?.completed).toEqual({ [L1]: 1 });
-      view.unmount();
-      const again = await open(b);
-      expect(count(0)).toBeInTheDocument();
-      again.unmount();
-      rememberAccount(null);
-      await open(new Fake(BI));
-      expect(screen.getByRole('button', { name: /Đúng/ })).toBeInTheDocument();
-    });
+  it('offers nothing to move when the device has no progress of its own', async () => {
+    const b = new Fake(AN);
+    b.cloud.an = p({});
+    await open(b);
+    await openParentArea();
+    expect(screen.getByText('An')).toBeInTheDocument();
+    expect(screen.queryByText(/chưa thuộc tài khoản nào/)).toBeNull();
   });
 
   describe('learning path', () => {

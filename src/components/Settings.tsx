@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { DEVICE_VOICE, activeVoice, audioClipCount, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
 import type { Lesson, World } from '../content/types';
 import type { Account } from '../lib/account';
 import { restoreProgress } from '../lib/merge';
 import { setPath } from '../lib/path';
 import { exportProgress, parseProgress, shakyLessons, type Progress } from '../lib/progress';
+
+/** Loaded when a parent opens it: the child never needs it. */
+const SpeechCheck = lazy(() => import('./SpeechCheck').then((m) => ({ default: m.SpeechCheck })));
 
 interface Props {
   progress: Progress;
@@ -24,13 +27,18 @@ interface Props {
   account?: Account;
   synced?: boolean;
   onSignOut?: () => Promise<void>;
+  /** lessons finished on this device without an account */
+  unclaimed?: number;
+  onClaim?: () => void;
 }
 
 /** Parent area: sound on/off, back up / restore progress, start over. */
-export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut }: Props) {
+export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut, unclaimed = 0, onClaim }: Props) {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
+  const [checking, setChecking] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmClaim, setConfirmClaim] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [leaveFailed, setLeaveFailed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -97,6 +105,16 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
               {leaving ? 'Đang đăng xuất…' : 'Đăng xuất'}
             </button>
             {leaveFailed && <p className="small" role="alert">Chưa đăng xuất được. Hãy kiểm tra mạng, mở lại ứng dụng rồi thử lại.</p>}
+            {unclaimed > 0 && (
+              <div className="claim">
+                <p className="small">Thiết bị này còn {unclaimed} bài đã học khi chưa đăng nhập, chưa thuộc tài khoản nào. Nếu là của {account.name}, có thể chuyển vào đây.</p>
+                {confirmClaim ? (
+                  <button type="button" className="btn btn-go" onClick={onClaim}>Chắc chắn là của {account.name}?</button>
+                ) : (
+                  <button type="button" className="btn btn-light" onClick={() => setConfirmClaim(true)}>Chuyển {unclaimed} bài vào tài khoản</button>
+                )}
+              </div>
+            )}
           </section>
         )}
         {account && (
@@ -176,6 +194,16 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
             );
           })}
         </section>
+        {lessons.length > 0 && (
+          <details className="speech" onToggle={(e) => setChecking(e.currentTarget.open)}>
+            <summary>Kiểm tra phát âm (nghe và ghi âm)</summary>
+            {checking && (
+              <Suspense fallback={<p className="small">Đang tải…</p>}>
+                <SpeechCheck lessons={lessons} startLesson="bai-1" />
+              </Suspense>
+            )}
+          </details>
+        )}
         <p className="small">Đã xong {Object.keys(progress.completed).length} bài.</p>
         {worlds.length > 1 && (
           <section className="jump" aria-label="Chế độ phụ huynh: chọn xe">

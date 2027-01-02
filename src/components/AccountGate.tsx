@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { App } from '../App';
 import { rememberAccount, rememberedAccount, type Account, type Backend } from '../lib/account';
-import { claimProgress } from '../lib/merge';
-import { clearDeviceProgress, loadProgress, saveProgress, type Progress } from '../lib/progress';
 import { Mascot } from './Mascot';
 
 interface Props {
@@ -49,11 +47,8 @@ function SignedInOnly({ loadBackend }: { loadBackend: () => Promise<Backend> }) 
   };
 
   if (account) {
-    return (
-      <DeviceProgress key={account.uid} account={account}>
-        <App account={account} backend={backend} onSignOut={signOut} />
-      </DeviceProgress>
-    );
+    // keyed by account: nothing of one account's state is left when another signs in
+    return <App key={account.uid} account={account} backend={backend} onSignOut={signOut} />;
   }
   if (!ready) return <div className="boot" role="status">Đang tải…</div>;
   return <SignIn backend={backend} />;
@@ -91,66 +86,6 @@ function SignIn({ backend }: { backend: Backend | null }) {
         <GoogleLogo /> Đăng nhập bằng Google
       </button>
       {error && <p className="signin-note" role="alert">{error}</p>}
-    </main>
-  );
-}
-
-const askedKey = (uid: string) => `xe-hoc-chu:asked:${uid}`;
-function wasAsked(uid: string): boolean {
-  try {
-    return window.localStorage.getItem(askedKey(uid)) !== null;
-  } catch {
-    return false;
-  }
-}
-
-/** Progress made on this device before accounts existed: ask once per account whether it is theirs. */
-function DeviceProgress({ account, children }: { account: Account; children: React.ReactNode }) {
-  const [device, setDevice] = useState<Progress | null>(null);
-  const [checked, setChecked] = useState(() => wasAsked(account.uid));
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (checked) return;
-    let alive = true;
-    void loadProgress().then((p) => {
-      if (!alive) return;
-      if (Object.keys(p.completed).length > 0) setDevice(p);
-      else setChecked(true);
-    });
-    return () => { alive = false; };
-  }, [checked]);
-
-  const answer = async (mine: boolean) => {
-    if (!device) return;
-    setBusy(true);
-    if (mine) {
-      await saveProgress(claimProgress(await loadProgress(account.uid), device), account.uid);
-      await clearDeviceProgress();
-    } else {
-      try {
-        window.localStorage.setItem(askedKey(account.uid), '1');
-      } catch {
-        /* ignore: asked again next time */
-      }
-    }
-    setChecked(true);
-  };
-
-  if (checked) return <>{children}</>;
-  if (!device) return <div className="boot" role="status">Đang tải…</div>;
-  return (
-    <main className="welcome">
-      <div className="modal-card">
-        <h2>Tiến độ này của ai?</h2>
-        <p>
-          Thiết bị này đã có {Object.keys(device.completed).length} bài học xong. Có phải của tài khoản <strong>{account.name}</strong> không?
-        </p>
-        <div className="modal-actions">
-          <button type="button" className="btn btn-go" disabled={busy} onClick={() => void answer(true)}>Đúng, chuyển vào tài khoản</button>
-          <button type="button" className="btn btn-light" disabled={busy} onClick={() => void answer(false)}>Không phải</button>
-        </div>
-      </div>
     </main>
   );
 }

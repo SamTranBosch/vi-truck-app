@@ -8,3 +8,5 @@ dev-dist
 .env.*
 # public settings, see the file
 !.env.production
+# the speech model, see scripts/fetch-asr.ts
+public/asr/

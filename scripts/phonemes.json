@@ -1,0 +1,21 @@
+{
+  "note": "Exact sounds (IPA, as sea-g2p writes them) for texts the voice model's text converter reads wrongly: 'â' as 'a circumflex', 'iê' as 'i ê', 'hi' as English. Used by vieneu_synth.py for whole words, also inside sentences. 'oo' is how modelText (scripts/lib/pronounce.ts) writes the letter o. Tone marks: 2 = huyền, ɜ = sắc.",
+  "phonemes": {
+    "â": "ˈəːɜ",
+    "ă": "ˈaːɜ",
+    "oo": "ˈɔ",
+    "iê": "ˈiə",
+    "yê": "ˈiə",
+    "uô": "ˈuə",
+    "ươ": "ˈyə",
+    "on": "ˈɔn",
+    "un": "ˈun",
+    "eng": "ˈɛŋ",
+    "ben": "bˈɛn",
+    "pin": "pˈin",
+    "hi": "hˈi",
+    "go": "ɣˈɔ",
+    "gang": "ɣˈaːŋ",
+    "tivi": "t̪ˈi vˈi"
+  }
+}

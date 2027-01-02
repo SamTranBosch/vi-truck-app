@@ -6,5 +6,9 @@ Pictures in src/assets/noto/*.svg are Noto Emoji by Google, licensed under the A
 
 Fonts: Baloo 2 and Andika (SIL Open Font License 1.1) via @fontsource.
 
+Speech recognition in the parent area: tinyasr (https://github.com/dkaraush/tinyasr, Apache License 2.0) and its
+Vietnamese model, trained mainly on YODAS v3 (ESPnet, CC BY 3.0); Silero VAD (https://github.com/snakers4/silero-vad, MIT).
+Downloaded unchanged by scripts/fetch-asr.ts.
+
 The lesson wording, the fire-truck drawing, the mascot and the sounds are original to this project.
 No picture or text is copied from the textbook.

@@ -23,7 +23,7 @@ import { join } from 'node:path';
 import { allClips, type Wording } from './list-audio';
 import { DEFAULT_SPEED, DEFAULT_VOICE, KEY_ENV, SAMPLE_TEXTS, VOICES, synthesize, type Provider } from './lib/tts';
 import { audioKey } from '../src/lib/audio';
-import { loadOverrides, needsVietnameseContext, spokenText } from './lib/pronounce';
+import { loadOverrides, modelText, needsVietnameseContext, spokenText } from './lib/pronounce';
 
 const args = process.argv.slice(2);
 const flag = (n: string) => args.includes(`--${n}`);
@@ -64,7 +64,11 @@ function runVieneu(jobs: { out: string; text: string }[], voice: string, def?: P
   // "say" = what the model is given when scripts/pronunciation.json corrects the text; the clip keeps the original key.
   // "context" = a bare letter or English look-alike ("i", "in"): vieneu_synth.py speaks it inside a Vietnamese carrier phrase
   const overrides = loadOverrides(join(process.cwd(), 'scripts', 'pronunciation.json'));
-  writeFileSync(file, JSON.stringify(jobs.map((j) => ({ ...j, say: spokenText(j.text, overrides), context: needsVietnameseContext(spokenText(j.text, overrides)) }))));
+  const job = (text: string) => {
+    const own = spokenText(text, overrides);
+    return { say: own === text ? modelText(text) : own, context: needsVietnameseContext(own) };
+  };
+  writeFileSync(file, JSON.stringify(jobs.map((j) => ({ ...j, ...job(j.text) }))));
   const extra = def
     ? ['--method', def.method, '--tempo', String(def.tempo), ...(def.shortTempo ? ['--short-tempo', String(def.shortTempo)] : [])]
     : ['--tempo', speed];
