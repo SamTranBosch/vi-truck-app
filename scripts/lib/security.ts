@@ -38,7 +38,8 @@ export function checkFile(path: string, text: string): Finding[] {
       const hosts = [...own.matchAll(/\b(?:https?|wss?):\/\/([^/\s'"`)<]*)/g)].map((m) => m[1]);
       if (hosts.some((h) => !ALLOWED_HOSTS.has(h)) || /sendBeacon|new WebSocket|new EventSource/.test(l))
         add('outside-host', n, 'The app may not contact outside services. If this is needed, agree on it, then add the host to scripts/lib/security.ts.');
-      if (path !== REPORT_LINK.path && /\breportUrl\(/.test(l) && !/<a [^>]*href=\{reportUrl\(/.test(l))
+      // kept in "report", whose url may only be the target of a link
+      if (path !== REPORT_LINK.path && ((/\breportLink\(/.test(l) && !/const report = /.test(l)) || (/\breport\??\.url\b/.test(l) && !/<a [^>]*href=\{report\.url\}/.test(l))))
         add('outside-host', n, 'The report address may only be used as a link that a parent taps.');
       if (UNSAFE.test(l)) add('unsafe-code', n, 'This can run text as code or HTML. Let React render the text instead.');
     });

@@ -57,7 +57,8 @@ single letters and vần, so use it to decide what to listen to.
 
 **Automatic run and reports.** In the same place, "Tự phát và kiểm tra" plays every word of a lesson (or of all later lessons) and lists
 those the recogniser did not hear; "Chạy lại … chữ chưa đạt" repeats only these, also after closing the app. The parent ticks the words
-that really sound wrong and presses "Báo lỗi": GitHub opens with a ready-made issue (voice and words, nothing about the child).
+that really sound wrong (or all) and presses "Báo lỗi": GitHub opens with a ready-made issue (voice and words, nothing about the child).
+When there are too many words for a link, the issue says `words: all`: the whole voice is checked and every misheard clip made again.
 `.github/workflows/sound-fix.yml` then makes the clips again and opens a pull request. It starts by itself for people with write
 access; for others, add the label `sound-fix`. For the pull request, turn on **Settings → Actions → General → Allow GitHub Actions to
 create and approve pull requests**; otherwise the workflow leaves a link in the issue.

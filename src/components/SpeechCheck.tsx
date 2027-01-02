@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { activitySpeech } from '../content/speech';
 import type { Lesson } from '../content/types';
 import { createListener, startRecording, type Recording, type SpeechListener } from '../lib/asr/listen';
-import { soundsLike } from '../lib/asr/same';
+import { sameRhyme, soundsLike } from '../lib/asr/same';
 import { activeVoice, clipUrl, DEVICE_VOICE, getAudioBackend, inWording, isNorthernWording } from '../lib/audio';
 import { duckMusic } from '../lib/music';
-import { MAX_REPORTED, reportUrl } from '../lib/report';
+import { reportLink } from '../lib/report';
 
 /** The letters and words of a lesson, without its sentences. */
 function wordsOf(lesson: Lesson | undefined): string[] {
@@ -18,7 +18,7 @@ type Busy = null | 'load' | 'listen' | 'record' | 'run';
 /** quiet between two words of a run, so they can be told apart */
 const PAUSE_MS = 500;
 
-const sameSound = (heard: string, text: string) => soundsLike(heard, text, isNorthernWording());
+const sameSound = (heard: string, text: string) => soundsLike(heard, text, isNorthernWording()) || sameRhyme(heard, text, isNorthernWording());
 
 /** The words not heard correctly in the last run, for each account and voice. Only on this device. */
 const failedKey = (account?: string) => `xe-hoc-chu:sound-check:${account ?? ''}:${activeVoice()}`;
@@ -215,6 +215,7 @@ export function SpeechCheck({ lessons, startLesson, accountId }: { lessons: Less
 
   if (!lesson) return null;
   const listed = [...new Set([...wrong, ...failed.keys()])];
+  const report = wrong.size > 0 && busy !== 'run' && activeVoice() !== DEVICE_VOICE ? reportLink(activeVoice(), [...wrong]) : null;
   return (
     <div className="speech-check">
       <p className="small">
@@ -247,6 +248,10 @@ export function SpeechCheck({ lessons, startLesson, accountId }: { lessons: Less
       {listed.length > 0 && (
         <section aria-label="Chữ cần nghe lại">
           <p className="small">Máy chưa nghe đúng các chữ dưới đây. Hãy bấm 🔊 nghe lại và đánh dấu chữ cô đọc sai thật:</p>
+          <label className="row-check">
+            <input type="checkbox" checked={listed.every((w) => wrong.has(w))} onChange={(e) => setWrong(new Set(e.target.checked ? listed : []))} />
+            Đánh dấu tất cả ({wrong.size}/{listed.length})
+          </label>
           <ul className="speech-list">
             {listed.map((w) => (
               <li key={w}>
@@ -260,9 +265,10 @@ export function SpeechCheck({ lessons, startLesson, accountId }: { lessons: Less
           </ul>
         </section>
       )}
-      {wrong.size > 0 && busy !== 'run' && activeVoice() !== DEVICE_VOICE && (
+      {report && (
         <div>
-          <a className="btn btn-go" href={reportUrl({ voice: activeVoice(), words: [...wrong] })} target="_blank" rel="noopener noreferrer">Báo lỗi {Math.min(wrong.size, MAX_REPORTED)} chữ</a>
+          <a className="btn btn-go" href={report.url} target="_blank" rel="noopener noreferrer">Báo lỗi {wrong.size} chữ</a>
+          {report.whole && <p className="small">Nhiều chữ quá nên báo lỗi sẽ yêu cầu kiểm tra và đọc lại cả giọng này, không cần gửi nhiều lần.</p>}
           <p className="small">Mở GitHub với nội dung viết sẵn: tên giọng và các chữ sai, không có thông tin của bé. Đăng nhập GitHub rồi bấm gửi (Create). Báo lỗi này ai cũng xem được. Sau đó các chữ này được tự động đọc lại.</p>
         </div>
       )}
