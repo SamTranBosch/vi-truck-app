@@ -555,3 +555,7 @@ a.btn { display: inline-flex; align-items: center; justify-content: center; text
 .people p { margin: 2px 0; }
 .find { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; font: inherit; color: var(--ink); background: var(--paper); border: 3px solid var(--line); border-radius: 12px; }
 .signin-privacy { margin: 0; max-width: 340px; text-align: center; font-size: 0.9rem; }
+.numbers { width: 100%; border-collapse: collapse; margin: 6px 0 12px; }
+.numbers th { text-align: left; font-weight: 400; }
+.numbers th, .numbers td { padding: 8px 0; border-bottom: 1px solid var(--shade-soft); }
+.numbers td { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }

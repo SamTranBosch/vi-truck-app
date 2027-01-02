@@ -274,6 +274,9 @@ describe('AccountGate', () => {
     await tick();
     expect(b.rights.bi).toEqual({ admin: true, blocked: true });
     expect(row).toHaveTextContent('Đã khoá');
+    fireEvent.click(screen.getByRole('tab', { name: 'Báo cáo' }));
+    expect(screen.getByRole('row', { name: 'Hôm nay 1' })).toBeInTheDocument();
+    expect(screen.getByRole('row', { name: 'Tất cả từ trước đến nay 2' })).toBeInTheDocument();
   });
 
   it('an ordinary or blocked account gets no admin page, and no day is noted while blocked', async () => {
