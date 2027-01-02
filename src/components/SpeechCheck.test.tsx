@@ -90,13 +90,13 @@ describe('SpeechCheck', () => {
       start(/Tự phát và kiểm tra/);
       await finished();
       expect(play).toHaveBeenCalledTimes(count);
-      expect(screen.getByRole('button', { name: `Chạy lại ${count - 1} chữ chưa đạt` })).toBeInTheDocument(); // all but "ca"
+      expect(screen.getByRole('button', { name: `Chạy lại ${count - 2} chữ chưa đạt` })).toBeInTheDocument(); // all but "ca" and the vần "a"
       view.unmount();
       play.mockClear();
       open(); // remembered after closing
       start(/Chạy lại/);
       await finished();
-      expect(play).toHaveBeenCalledTimes(count - 1);
+      expect(play).toHaveBeenCalledTimes(count - 2);
       expect(play).not.toHaveBeenCalledWith('ca');
     }, 40000);
 
@@ -117,5 +117,14 @@ describe('SpeechCheck', () => {
     await click(/Cô đọc sai/);
     const body = new URL(screen.getByRole('link', { name: /Báo lỗi 1 chữ/ }).getAttribute('href')!).searchParams.get('body');
     expect(body).toContain('voice: nam-a\nwords: dê\n');
+  });
+
+  it('all listed words can be marked at once', async () => {
+    localStorage.setItem('xe-hoc-chu:sound-check::nam-a', JSON.stringify(['dê', 'vờ']));
+    open();
+    fireEvent.click(screen.getByLabelText(/Đánh dấu tất cả/));
+    expect(screen.getByRole('link', { name: 'Báo lỗi 2 chữ' })).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Đánh dấu tất cả/));
+    expect(screen.queryByRole('link')).toBeNull();
   });
 });

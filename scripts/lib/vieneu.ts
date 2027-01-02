@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Wording } from '../list-audio';
-import { loadOverrides, modelText, needsVietnameseContext, spokenText } from './pronounce';
+import { loadOverrides, modelText, spokenText } from './pronounce';
 
 export interface SetDef {
   id: string;
@@ -30,11 +30,10 @@ export async function readRegistry(): Promise<{ default: string; sets: SetDef[] 
 export function runVieneu(jobs: { out: string; text: string; context?: boolean }[], voice: string, def: Pick<SetDef, 'method' | 'tempo' | 'shortTempo'>): number {
   const file = join(tmpdir(), `vieneu-jobs-${process.pid}.json`);
   // "say" = what the model is given when scripts/pronunciation.json corrects the text; the clip keeps the original key.
-  // "context" = a bare letter or English look-alike ("i", "in"): vieneu_synth.py speaks it inside a Vietnamese carrier phrase
   const overrides = loadOverrides(join(process.cwd(), 'scripts', 'pronunciation.json'));
   const job = (j: { text: string; context?: boolean }) => {
     const own = spokenText(j.text, overrides);
-    return { say: own === j.text ? modelText(j.text) : own, context: j.context || needsVietnameseContext(own) };
+    return { say: own === j.text ? modelText(j.text) : own };
   };
   writeFileSync(file, JSON.stringify(jobs.map((j) => ({ ...j, ...job(j) }))));
   const extra = ['--method', def.method, '--tempo', String(def.tempo), ...(def.shortTempo ? ['--short-tempo', String(def.shortTempo)] : [])];

@@ -10,3 +10,5 @@ dev-dist
 !.env.production
 # the speech model, see scripts/fetch-asr.ts
 public/asr/
+__pycache__/
+*.pyc

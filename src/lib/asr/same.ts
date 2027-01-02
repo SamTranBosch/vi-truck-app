@@ -22,6 +22,15 @@ export function soundsLike(a: string, b: string, northern = false): boolean {
   return all(a) === all(b);
 }
 
+/** For a vần alone ("âp"): the recogniser only knows whole words and hears a consonant in front of it ("cấp"). */
+export function sameRhyme(heard: string, rhyme: string, northern = false): boolean {
+  const [h, r] = [plainWords(heard), plainWords(rhyme)];
+  if (h.length !== 1 || r.length !== 1) return false;
+  const bare = (w: string) => sound(w, northern).replace(/^[bcdđfghklmnpqrstvx]+/, '');
+  const own = sound(r[0], northern);
+  return own === bare(r[0]) && own === bare(h[0]);
+}
+
 /** Which part (0..1) of the words of `text` was heard, in any order. */
 export function shareHeard(text: string, heard: string, northern = false): number {
   const left = plainWords(heard).map((w) => sound(w, northern));

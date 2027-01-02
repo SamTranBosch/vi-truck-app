@@ -53,11 +53,10 @@ Keep all sets complete. A set with gaps switches to the phone's voice in the mid
 
 ## Fix one clip
 1. Find what is wrong: the word is read as English, cut off, rushed, or has the wrong tone.
-2. Read as English ("in", "hat"): add it to `ENGLISH_LOOKALIKES` in `scripts/lib/pronounce.ts` (with a test); it is then spoken inside
-   a Vietnamese sentence and cut out.
-   Spelled out or given other sounds ("ôp" as "ô pê", "on" as "ơn"): add the exact sounds to `scripts/phonemes.json`. Bare vần
-   ending in p, t, c, ch are handled by `modelText`.
-   Anything else: add `"text in the app": "text for the model"` to `overrides` in `scripts/pronunciation.json`. The app text stays the same.
+2. Wrong sounds every time: give the word its exact sounds in `scripts/phonemes.json`, or add `"text in the app": "text for the
+   model"` to `overrides` in `scripts/pronunciation.json`. The app text stays the same. Short words are always read as Vietnamese.
+   Something extra in front ("là vẽ"): the cut out of a carrier sentence was too early. `vieneu_synth.py` makes clips that are too long
+   for their words again; remake older ones with `audio:retake --replace`.
 3. Remake it: `npm run audio:gen -- --provider vieneu --sets all --only "cờ" --force` (or the workflow's `only` + `force`).
    `--only` needs the exact full text ("0 clips" means no match) and splits on commas. For a text that
    contains a comma, delete its `<key>.mp3` in each set and generate without `--only` and `--force`.
