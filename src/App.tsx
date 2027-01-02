@@ -152,8 +152,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     if (!unclaimed || !cur) return;
     setUnclaimed(null);
     update(claimProgress(cur, unclaimed));
-    await saveProgress(latest.current!, uid); // safe in the account before it is taken off the device
-    await clearDeviceProgress();
+    // taken off the device only when it is safe in the account
+    if (await saveProgress(latest.current!, uid)) await clearDeviceProgress();
   };
 
   const signOut = async () => {

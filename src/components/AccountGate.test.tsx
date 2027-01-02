@@ -131,6 +131,7 @@ describe('AccountGate', () => {
     await open(b);
     await openParentArea();
     fireEvent.click(screen.getByRole('button', { name: 'Chơi lại từ đầu' }));
+    await tick(1100);
     fireEvent.click(screen.getByRole('button', { name: 'Chắc chắn xoá hết?' }));
     await tick(3000);
     expect((b.cloud.an as Progress).completed).toEqual({});
@@ -167,7 +168,12 @@ describe('AccountGate', () => {
       await openParentArea();
       fireEvent.click(move()!);
       expect(count(0)).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: /Chắc chắn là của An/ }));
+      const sure = () => screen.getByRole('button', { name: /Chắc chắn là của An/ });
+      fireEvent.click(sure()); // a child tapping fast in one place
+      await tick();
+      expect(count(0)).toBeInTheDocument();
+      await tick(1000);
+      fireEvent.click(sure());
       await tick(3000);
       expect(count(1)).toBeInTheDocument();
       expect(Object.keys((b.cloud.an as Progress).completed)).toEqual([L1]);

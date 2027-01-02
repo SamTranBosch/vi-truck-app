@@ -5,6 +5,7 @@ import type { Account } from '../lib/account';
 import { restoreProgress } from '../lib/merge';
 import { setPath } from '../lib/path';
 import { exportProgress, parseProgress, shakyLessons, type Progress } from '../lib/progress';
+import { ConfirmButton } from './ConfirmButton';
 
 /** Loaded when a parent opens it: the child never needs it. */
 const SpeechCheck = lazy(() => import('./SpeechCheck').then((m) => ({ default: m.SpeechCheck })));
@@ -37,8 +38,6 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [checking, setChecking] = useState(false);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [confirmClaim, setConfirmClaim] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [leaveFailed, setLeaveFailed] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -108,11 +107,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
             {unclaimed > 0 && (
               <div className="claim">
                 <p className="small">Thiết bị này còn {unclaimed} bài đã học khi chưa đăng nhập, chưa thuộc tài khoản nào. Nếu là của {account.name}, có thể chuyển vào đây.</p>
-                {confirmClaim ? (
-                  <button type="button" className="btn btn-go" onClick={onClaim}>Chắc chắn là của {account.name}?</button>
-                ) : (
-                  <button type="button" className="btn btn-light" onClick={() => setConfirmClaim(true)}>Chuyển {unclaimed} bài vào tài khoản</button>
-                )}
+                <ConfirmButton className="btn-go" label={`Chuyển ${unclaimed} bài vào tài khoản`} confirm={`Chắc chắn là của ${account.name}?`} onConfirm={() => onClaim?.()} />
               </div>
             )}
           </section>
@@ -265,13 +260,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
         )}
         {msg && <p className="small" role="status">{msg}</p>}
         <div className="modal-actions">
-          {confirmReset ? (
-            <button type="button" className="btn btn-danger" onClick={() => { onReset(); setConfirmReset(false); setMsg('Đã xoá tiến độ.'); }}>
-              Chắc chắn xoá hết?
-            </button>
-          ) : (
-            <button type="button" className="btn btn-light" onClick={() => setConfirmReset(true)}>Chơi lại từ đầu</button>
-          )}
+          <ConfirmButton className="btn-danger" label="Chơi lại từ đầu" confirm="Chắc chắn xoá hết?" onConfirm={() => { onReset(); setMsg('Đã xoá tiến độ.'); }} />
           <button type="button" className="btn btn-go" onClick={onClose}>Xong</button>
         </div>
       </div>

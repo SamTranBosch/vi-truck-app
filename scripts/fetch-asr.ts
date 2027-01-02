@@ -5,7 +5,7 @@
  * Without these files everything works except "Kiểm tra phát âm" in the parent area.
  */
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ASR_DIR } from '../src/lib/asr/files';
 
@@ -30,6 +30,7 @@ async function main() {
       console.log(`${f.name}: already there`);
       continue;
     }
+    await rm(path, { force: true }); // a wrong file must not be shipped when the download fails
     const res = await fetch(f.url);
     if (!res.ok) throw new Error(`${f.name}: HTTP ${res.status}`);
     const data = new Uint8Array(await res.arrayBuffer());

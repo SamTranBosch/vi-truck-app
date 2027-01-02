@@ -123,19 +123,24 @@ export async function loadProgress(uid?: string): Promise<Progress> {
   return parseProgress(await read(keyFor(uid))) ?? emptyProgress();
 }
 
-export async function saveProgress(p: Progress, uid?: string): Promise<void> {
+/** Resolves to true when it was really stored, not only kept in memory. */
+export async function saveProgress(p: Progress, uid?: string): Promise<boolean> {
   const key = keyFor(uid);
+  let stored = false;
   memory.set(key, p);
   try {
     window.localStorage.setItem(key, JSON.stringify(p));
+    stored = true;
   } catch {
     /* ignore */
   }
   try {
     await set(key, p);
+    stored = true;
   } catch {
     /* ignore */
   }
+  return stored;
 }
 
 /** Forget the progress saved without an account (after it was moved into one). */

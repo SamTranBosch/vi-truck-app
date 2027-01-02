@@ -273,6 +273,7 @@ describe('App flow', () => {
     await tick(1600);
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Chơi lại từ đầu' }));
+    await tick(1100);
     fireEvent.click(screen.getByRole('button', { name: 'Chắc chắn xoá hết?' }));
     await tick(50);
     fireEvent.click(screen.getByRole('button', { name: 'Xong' }));
