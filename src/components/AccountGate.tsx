@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { App } from '../App';
 import { rememberAccount, rememberedAccount, type Account, type Backend } from '../lib/account';
+import { PRIVACY_NOTE } from '../lib/privacy';
 import { Mascot } from './Mascot';
 
 interface Props {
@@ -85,6 +86,7 @@ function SignIn({ backend }: { backend: Backend | null }) {
       <button type="button" className="btn btn-light google-btn" disabled={busy || !backend} onClick={() => void go()}>
         <GoogleLogo /> Đăng nhập bằng Google
       </button>
+      <p className="signin-privacy">{PRIVACY_NOTE}</p>
       {error && <p className="signin-note" role="alert">{error}</p>}
     </main>
   );

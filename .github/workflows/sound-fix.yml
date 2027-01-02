@@ -129,7 +129,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -c "$BRANCH"
-          git add public/audio src/lib/clip-version.ts
+          npm version patch --no-git-tag-version --ignore-scripts
+          git add public/audio src/lib/clip-version.ts package.json package-lock.json
           git commit -m "Make reported teacher clips again (issue $ISSUE)"
           git push origin "$BRANCH"
           { cat "$RUNNER_TEMP/summary.md"; echo; echo "Listen to the changed clips, then merge. CLIP_VERSION must be higher than on main when merging. Refs #$ISSUE"; } > "$RUNNER_TEMP/pr.md"

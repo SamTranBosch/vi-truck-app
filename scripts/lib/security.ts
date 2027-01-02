@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 /**
  * Security rules of this project that a general scanner does not know: this is a child's app in a public repository, with no
  * trackers, no unknown hosts, and a database where everyone sees only their own record. Run by scripts/security-check.ts.
@@ -15,6 +16,8 @@ const ALLOWED_HOSTS = new Set(['www.w3.org']);
 /** The one outside page a parent can open (a link, never contacted by the app): a new issue in this project, built in this file. */
 const REPORT_LINK = { path: 'src/lib/report.ts', url: "'https://github.com/SamTranBosch/vi-truck-app/issues/new'" };
 const REPORT_USER = 'src/components/ReportLink.tsx';
+/** sha256 of firestore.rules as tested with scripts/rules-test.mjs */
+const TESTED_RULES = 'be59479469ea4fecabad6968f435e4bcb99969016111544709e81c570aa94276';
 const PUBLIC_ENV = /^VITE_FIREBASE_(API_KEY|AUTH_DOMAIN|PROJECT_ID|APP_ID)=/;
 const TRACKERS = /firebase\/(analytics|performance|messaging|remote-config)|@sentry\/|mixpanel|amplitude|posthog|hotjar|segment-analytics|@segment\/|google-analytics|googletagmanager|react-ga|facebook-pixel|fullstory|logrocket/;
 const UNSAFE = /dangerouslySetInnerHTML|\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/;
@@ -54,12 +57,11 @@ export function checkFile(path: string, text: string): Finding[] {
     else each((l, n) => l.trim() && !l.startsWith('#') && !PUBLIC_ENV.test(l) && add('env-file', n, 'Only the four public Firebase identifiers belong here. Put keys in GitHub Actions secrets.'));
   }
 
+  // one wrong word here opens the children's records, so any change must be tested before it passes
   if (path === 'firestore.rules') {
-    for (const m of text.replace(/\/\/.*/g, (c) => ' '.repeat(c.length)).matchAll(/\ballow\b[^;]*;/g)) {
-      const condition = m[0].replace(/\s+/g, ' ').split(/: ?if /)[1] ?? '';
-      if (!condition.includes('request.auth.uid == uid') || condition.includes('||'))
-        add('open-database', text.slice(0, m.index).split('\n').length, 'Every allow must require request.auth.uid == uid, with no "or", so nobody can read another child\'s record.');
-    }
+    const hash = createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
+    if (hash !== TESTED_RULES)
+      add('open-database', 1, `The database rules changed. Add cases to scripts/rules-test.mjs and run it, have the change reviewed, then set TESTED_RULES to ${hash}.`);
   }
 
   if (name !== 'package-lock.json' && name !== 'security.test.ts')

@@ -5,6 +5,7 @@ import { WORLDS } from '../content/worlds';
 import { rememberAccount, type Account, type Backend } from '../lib/account';
 import { setAudioBackend } from '../lib/audio';
 import { emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
+import { NO_ACCESS, parsePeople, userCode, type Access } from '../lib/people';
 import { AccountGate } from './AccountGate';
 
 const AN: Account = { uid: 'an', name: 'An' };
@@ -40,6 +41,15 @@ class Fake implements Backend {
     this.cloud[uid] = m;
     return m;
   }
+  days: Record<string, string[]> = {};
+  rights: Record<string, Access> = {};
+  async recordDays(uid: string, days: string[]) {
+    if (this.offline) throw new Error('offline');
+    this.days[uid] = [...(this.days[uid] ?? []), ...days];
+  }
+  async access(uid: string) { return this.rights[uid] ?? NO_ACCESS; }
+  async listPeople() { return parsePeople(new Map(Object.entries(this.days).map(([u, days]) => [u, { days }])), new Map(Object.entries(this.rights))); }
+  async setAccess(uid: string, to: Partial<Access>) { return (this.rights[uid] = { ...(this.rights[uid] ?? NO_ACCESS), ...to }); }
 }
 
 const tick = (ms = 50) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
@@ -239,5 +249,42 @@ describe('AccountGate', () => {
     fireEvent.click(signInButton()!);
     await tick();
     expect(screen.getByRole('alert')).toHaveTextContent(/mạng/);
+  });
+
+  it('an admin sees the accounts and can block one; another parent sees only their own code', async () => {
+    const b = new Fake(AN);
+    b.rights.an = { admin: true, blocked: false };
+    b.days.bi = ['2027-01-01'];
+    b.cloud.an = p({});
+    await open(b);
+    await tick(3000);
+    expect(b.days.an).toHaveLength(1);
+    await openParentArea();
+    expect(screen.getByText(userCode('an'))).toBeInTheDocument();
+    expect(screen.queryByText(userCode('bi'))).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Quản trị' }));
+    await act(async () => { await vi.dynamicImportSettled(); });
+    await tick(200);
+    const row = screen.getByRole('listitem', { name: userCode('bi') });
+    b.rights.bi = { admin: true, blocked: false }; // changed by another admin while this list was open
+    expect(within(screen.getByRole('listitem', { name: userCode('an') })).queryByRole('button')).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: 'Khoá' }));
+    await tick(1500);
+    fireEvent.click(within(row).getByRole('button', { name: 'Chắc chắn khoá?' }));
+    await tick();
+    expect(b.rights.bi).toEqual({ admin: true, blocked: true });
+    expect(row).toHaveTextContent('Đã khoá');
+  });
+
+  it('an ordinary or blocked account gets no admin page, and no day is noted while blocked', async () => {
+    const b = new Fake(BI);
+    b.cloud.bi = p({});
+    b.rights.bi = { admin: true, blocked: true };
+    await open(b);
+    await tick(3000);
+    expect(b.days.bi).toBeUndefined();
+    await openParentArea();
+    expect(screen.queryByRole('button', { name: 'Quản trị' })).toBeNull();
+    expect(screen.getByText(/đã bị khoá/)).toBeInTheDocument();
   });
 });

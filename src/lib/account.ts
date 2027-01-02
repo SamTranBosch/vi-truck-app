@@ -1,3 +1,4 @@
+import type { Access, Person } from './people';
 import type { Progress } from './progress';
 
 export interface Account {
@@ -14,6 +15,14 @@ export interface Backend {
   signOut(): Promise<void>;
   /** Reads the account's record, saves what `merge` returns and resolves with it, as one step (no other device in between). */
   mergeRemote(uid: string, merge: (remote: unknown) => Progress): Promise<Progress>;
+  /** Adds days on which the app was opened to the account's record. */
+  recordDays(uid: string, days: string[]): Promise<void>;
+  /** Is this account an admin, or blocked? */
+  access(uid: string): Promise<Access>;
+  /** For admins; the database refuses it to everybody else. */
+  listPeople(): Promise<Person[]>;
+  /** Changes only what is given, starting from the newest record (another admin may have changed the rest). */
+  setAccess(uid: string, change: Partial<Access>): Promise<Access>;
 }
 
 const KEY = 'xe-hoc-chu:account';

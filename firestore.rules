@@ -1,9 +1,50 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // One progress record per account; only that account can read or change it.
+    // Every condition below starts with the owner of the record or with isAdmin(). scripts/lib/security.ts checks it.
+    function accessPath() {
+      return /databases/$(database)/documents/access/$(request.auth.uid);
+    }
+    function notBlocked() {
+      return !exists(accessPath()) || get(accessPath()).data.get('blocked', false) == false;
+    }
+    function isAdmin() {
+      return request.auth != null && exists(accessPath())
+        && get(accessPath()).data.get('admin', false) == true && get(accessPath()).data.get('blocked', false) == false;
+    }
+    // a list of short texts under one name, and nothing else
+    function onlyTexts(name, count, length) {
+      return request.resource.data.keys().hasOnly([name]) && request.resource.data[name] is list
+        && request.resource.data[name].size() <= count && request.resource.data[name].join('').size() <= length;
+    }
+
+    // One progress record per account; only that account can read or change it. Not even an admin.
     match /progress/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, write: if request.auth != null && request.auth.uid == uid && notBlocked();
+    }
+    // The days an account opened the app.
+    match /users/{uid} {
+      allow create, update: if request.auth != null && request.auth.uid == uid && notBlocked() && onlyTexts('days', 4000, 40000);
+      allow read: if isAdmin();
+    }
+    // Who is an admin and who is blocked. Nobody can change their own record, so an admin cannot lock everybody out.
+    match /access/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && request.auth.uid != uid
+        && request.resource.data.keys().hasOnly(['admin', 'blocked'])
+        && request.resource.data.admin is bool && request.resource.data.blocked is bool;
+    }
+    // Messages from a parent, and the answers.
+    match /feedback/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid && notBlocked();
+      allow create, update: if request.auth != null && request.auth.uid == uid && notBlocked() && onlyTexts('items', 50, 30000);
+      allow read: if isAdmin();
+    }
+    match /replies/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && onlyTexts('items', 50, 30000);
     }
   }
 }

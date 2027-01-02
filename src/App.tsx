@@ -1,6 +1,6 @@
 import { Arrow } from './components/Arrow';
 import { Pic, picUrl } from './components/Pic';
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PHRASES } from './content/phrases';
 import { ALL_LESSONS, NORTHERN_LESSONS, NORTHERN_WORLDS, WORLDS, worldOpen } from './content/worlds';
 import { Celebration } from './components/Celebration';
@@ -28,11 +28,15 @@ import {
   saveProgress,
   type Progress,
 } from './lib/progress';
+import { NO_ACCESS, sendDay, type Access } from './lib/people';
 import { applyTheme } from './lib/theme';
 
 import { createSync, type Sync, type SyncStatus } from './lib/sync';
 
 import { currentWorld, dayKey, finishLesson, needsStart, setPath, visibleIds, withToday, worldDone } from './lib/path';
+
+/** Loaded only when an admin opens it. */
+const Admin = lazy(() => import('./components/Admin').then((m) => ({ default: m.Admin })));
 
 const HOLD_MS = 1500;
 /** the other way into the parent area: this many taps within this time */
@@ -157,6 +161,26 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     document.addEventListener('visibilitychange', onShow);
     return () => document.removeEventListener('visibilitychange', onShow);
   }, []);
+  /** what the account may do online; unknown (no network) counts as an ordinary account */
+  const [access, setAccess] = useState<Access>(NO_ACCESS);
+  const [adminOpen, setAdminOpen] = useState(false);
+  useEffect(() => {
+    if (!uid || !backend) return;
+    let alive = true;
+    const go = () => {
+      const note = () => void sendDay(uid, day, (u, days) => backend.recordDays(u, days));
+      backend.access(uid).then((a) => {
+        if (alive) setAccess(a);
+        if (!a.blocked) note();
+      }, note); // offline: the day waits on the phone
+    };
+    go();
+    window.addEventListener('online', go);
+    return () => {
+      alive = false;
+      window.removeEventListener('online', go);
+    };
+  }, [uid, backend, day]);
   useEffect(() => {
     if (uid && firstSync && progress?.welcomed && !needsStart(progress)) change((p) => withToday(p, WORLDS));
   }, [uid, firstSync, progress, day, change]);
@@ -422,6 +446,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           onChange={update}
           account={account}
           synced={syncStatus === 'synced'}
+          blocked={access.blocked}
+          onAdmin={access.admin && !access.blocked ? () => { setParentOpen(false); setAdminOpen(true); } : undefined}
           onSignOut={signOut}
           onReset={() => {
             update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice, theme: progress.theme });
@@ -430,6 +456,11 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           }}
           onClose={() => setParentOpen(false)}
         />
+      )}
+      {adminOpen && account && backend && (
+        <Suspense fallback={null}>
+          <Admin backend={backend} account={account} lessons={lessons} voice={progress.voice} onClose={() => setAdminOpen(false)} />
+        </Suspense>
       )}
     </div>
   );

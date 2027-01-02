@@ -11,6 +11,7 @@ npm run dev          # http://localhost:5173, no sign-in unless VITE_FIREBASE_* 
 npm run typecheck
 npm test             # everything; one file: npx vitest run src/lib/audio.test.ts
 npm run build        # typecheck + dist/; the service worker only works on the built version
+npm run version:check  # a pull request must raise the version: npm version patch|minor --no-git-tag-version
 npm run security     # project security rules: outside hosts, trackers, database access, personal data, workflows
 npm run audio:list   # every text the app can say, with its clip file name
 npm run asr:fetch    # speech model for "Kiểm tra phát âm" into public/asr/ (40 MB, not in git)
@@ -34,6 +35,7 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 | `SayIt.tsx` | speaking practice for the child (off until a parent turns it on) |
 | `src/lib/report.ts`, `sound-fix.yml` | a parent reports wrong sounds -> GitHub issue -> clips made again -> pull request |
 | `src/lib/progress.ts`, `merge.ts`, `sync.ts`, `path.ts` | progress, merging devices, cloud sync, learning path |
+| `src/lib/people.ts`, `Admin.tsx`, `firestore.rules` | admin page: accounts, roles, blocking (`docs/ADMIN_SETUP.md`) |
 | `src/components/activities/` | one component per activity type |
 | `src/styles.css`, `src/lib/theme.ts` | all styling; day and night colours are tokens |
 | `scripts/` | voice generation; `public/audio/<set-id>/` holds the clips |
@@ -54,12 +56,14 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 - **New field in `Progress`:** add it to `emptyProgress` and validate it in `parseProgress` (old saves lack it). `mergeProgress` keeps
   the newest device's value; add a rule there if that is wrong for the field.
 - **An account sees only its own data.** Never show, count or offer what another account, or the device without an account, has:
-  not as a hint or a question either. Anything kept on the device for an account has its uid in the key.
+  not as a hint or a question either. The one exception is the admin page (`Admin.tsx`): account codes and days, never progress. Anything kept on the device for an account has its uid in the key.
+- **Every pull request raises the version** in `package.json` (patch for a fix, minor for a feature). CI checks it; the parent area shows it.
 - **Lesson ids are stored in children's progress.** Never rename or reuse one.
 - **Each world has exactly 16 lessons** (the 4 x 4 mud grid).
 
 ## Privacy and secrets
-- This is an app for a child: no analytics, ads or third-party calls at runtime. Only progress goes to Firestore, never name or email.
+- This is an app for a child: no analytics services, ads or third-party calls at runtime. Firestore holds progress, the days the app was opened
+  (`users`) and who is an admin or blocked (`access`), never name or email. `PRIVACY_NOTE` in `src/lib/privacy.ts` tells parents; keep it true.
 - `.env.production` holds public Firebase identifiers and is committed on purpose. API keys (`FPT_API_KEY`, `ZALO_API_KEY`) belong in
   GitHub Actions secrets, never in code, chat or commits.
 - The repository is public: no names, e-mail addresses or phone numbers in files or commit messages. Do not describe an unfixed

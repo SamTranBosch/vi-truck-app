@@ -14,13 +14,13 @@ Do not run scripts or install packages that the change adds; read them.
 2. If the change leaves `package.json`, `scripts/security-check.ts` and `scripts/lib/security.ts` alone, run `npm run security` and
    `npm audit --audit-level=high`. If it touches them, read those edits first: a check made weaker is itself a finding.
 3. Look for what scanners miss:
-   - **Personal data:** does anything new reach Firestore, a log, a file export or a web address? Only progress may be stored in
-     Firestore; name and e-mail stay on the device.
+   - **Personal data:** does anything new reach Firestore, a log, a file export or a web address? Only progress, the days the app
+     was opened and the admin/blocked marks may be stored in Firestore; name and e-mail stay on the device.
    - **Accounts:** can one account's progress show up in another, on a shared phone, after signing out, or in a sync still running?
      Progress made on the device without an account counts as somebody else's: showing it, its number of lessons, or an offer to
      move it is a **must fix**, even when a parent would have to confirm.
    - **Data from outside:** cloud records and restored files must go through `parseProgress`. Is every new field validated there?
-   - **Firestore rules:** is access still limited to the owner? The published rules may differ from the file; say so if they changed.
+   - **Firestore rules:** is access still limited to the owner, and for `isAdmin()` to everything but progress? The published rules may differ from the file; say so if they changed.
    - **Packages:** is a new one needed, known and spelled right? Does it run install scripts or contact a server?
    - **Workflows:** new permissions, secrets within reach of pull request code, downloads without a fixed version.
    - **Hosting:** `nginx.conf`, `Dockerfile` and the service worker must not serve or store private data.
