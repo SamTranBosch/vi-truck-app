@@ -168,8 +168,11 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     if (!uid || !backend) return;
     let alive = true;
     const go = () => {
-      void sendDay(uid, day, (u, days) => backend.recordDays(u, days));
-      backend.access(uid).then((a) => { if (alive) setAccess(a); }, () => {});
+      const note = () => void sendDay(uid, day, (u, days) => backend.recordDays(u, days));
+      backend.access(uid).then((a) => {
+        if (alive) setAccess(a);
+        if (!a.blocked) note();
+      }, note); // offline: the day waits on the phone
     };
     go();
     window.addEventListener('online', go);

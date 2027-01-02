@@ -47,6 +47,13 @@ export function createBackend(config: FirebaseConfig): Backend {
       const [users, access] = await Promise.all([all('users'), all('access')]);
       return parsePeople(users, access);
     },
-    setAccess: (uid, { admin, blocked }) => setDoc(doc(db, 'access', uid), { admin, blocked }),
+    setAccess: (uid, change) => {
+      const ref = doc(db, 'access', uid);
+      return runTransaction(db, async (tx) => {
+        const next = { ...parseAccess((await tx.get(ref)).data()), ...change };
+        tx.set(ref, next);
+        return next;
+      });
+    },
   };
 }

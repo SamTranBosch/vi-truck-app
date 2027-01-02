@@ -30,17 +30,19 @@ describe('security checks', () => {
     expect(rules('.env.local', 'A=1')).toEqual(['env-file']);
   });
 
-  it('Firestore: every allow must be limited to the owner of the record', () => {
-    expect(rules('firestore.rules', 'allow read, write: if request.auth != null && request.auth.uid == uid;')).toEqual([]);
+  it('Firestore: only the tested rules pass', () => {
     const real = readFileSync('firestore.rules', 'utf8');
     expect(rules('firestore.rules', real)).toEqual([]);
-    expect(rules('firestore.rules', real.replace("allow read: if isAdmin();", 'allow read: if request.auth != null;'))).toEqual(['open-database']);
-    expect(rules('firestore.rules', real.replace("data.get('admin', false) == true", "data.get('admin', true) == true"))).toEqual(['open-database']);
-    expect(rules('firestore.rules', real.replace('allow read, write: if request.auth != null && request.auth.uid == uid && notBlocked();', 'allow read: if isAdmin();'))).toEqual(['open-database']);
-    expect(rules('firestore.rules', 'allow read: if request.auth != null;')).toEqual(['open-database']);
-    expect(rules('firestore.rules', 'allow read: if true || request.auth.uid == uid;')).toEqual(['open-database']);
-    expect(rules('firestore.rules', 'allow read;')).toEqual(['open-database']);
-    expect(rules('firestore.rules', 'allow read:\n  if true;')).toEqual(['open-database']);
+    for (const [from, to] of [
+      ['allow read: if isAdmin();', 'allow read: if request.auth != null;'],
+      [' && request.auth.uid != uid', ''],
+      ['documents/access/', 'documents/users/'],
+      ["data.get('admin', false)", "data.get('admin', true)"],
+      ['match /progress/{uid}', 'match /{all=**}'],
+    ]) {
+      expect(real).toContain(from);
+      expect(rules('firestore.rules', real.replace(from, to)), to).toEqual(['open-database']);
+    }
   });
 
   it('personal data: e-mail addresses and phone numbers, without repeating them in the message', () => {

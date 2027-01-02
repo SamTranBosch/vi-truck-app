@@ -21,7 +21,8 @@ export interface Backend {
   access(uid: string): Promise<Access>;
   /** For admins; the database refuses it to everybody else. */
   listPeople(): Promise<Person[]>;
-  setAccess(uid: string, to: Access): Promise<void>;
+  /** Changes only what is given, starting from the newest record (another admin may have changed the rest). */
+  setAccess(uid: string, change: Partial<Access>): Promise<Access>;
 }
 
 const KEY = 'xe-hoc-chu:account';

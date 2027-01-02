@@ -73,12 +73,12 @@ function People({ backend, me }: { backend: Backend; me: string }) {
     return () => { alive = false; };
   }, [backend]);
 
-  const change = async (p: Person, to: Access) => {
+  const change = async (p: Person, to: Partial<Access>) => {
     setBusy(p.uid);
     setError('');
     try {
-      await backend.setAccess(p.uid, to);
-      setPeople((list) => list?.map((x) => (x.uid === p.uid ? { ...x, ...to } : x)) ?? null);
+      const now = await backend.setAccess(p.uid, to);
+      setPeople((list) => list?.map((x) => (x.uid === p.uid ? { ...x, ...now } : x)) ?? null);
     } catch {
       setError(`Chưa lưu được thay đổi cho ${p.code}. Hãy thử lại.`);
     }
@@ -108,11 +108,11 @@ function People({ backend, me }: { backend: Backend; me: string }) {
                 {p.uid !== me && busy !== p.uid && (
                   <div className="modal-actions">
                     {p.blocked
-                      ? <ConfirmButton className="btn-sky" label="Mở khoá" confirm="Chắc chắn mở khoá?" onConfirm={() => void change(p, { admin: p.admin, blocked: false })} />
-                      : <ConfirmButton className="btn-danger" label="Khoá" confirm="Chắc chắn khoá?" onConfirm={() => void change(p, { admin: p.admin, blocked: true })} />}
+                      ? <ConfirmButton className="btn-sky" label="Mở khoá" confirm="Chắc chắn mở khoá?" onConfirm={() => void change(p, { blocked: false })} />
+                      : <ConfirmButton className="btn-danger" label="Khoá" confirm="Chắc chắn khoá?" onConfirm={() => void change(p, { blocked: true })} />}
                     {p.admin
-                      ? <ConfirmButton className="btn-danger" label="Bỏ quyền quản trị" confirm="Chắc chắn bỏ quyền?" onConfirm={() => void change(p, { admin: false, blocked: p.blocked })} />
-                      : <ConfirmButton className="btn-sky" label="Cho quyền quản trị" confirm="Chắc chắn cho quyền?" onConfirm={() => void change(p, { admin: true, blocked: p.blocked })} />}
+                      ? <ConfirmButton className="btn-danger" label="Bỏ quyền quản trị" confirm="Chắc chắn bỏ quyền?" onConfirm={() => void change(p, { admin: false })} />
+                      : <ConfirmButton className="btn-sky" label="Cho quyền quản trị" confirm="Chắc chắn cho quyền?" onConfirm={() => void change(p, { admin: true })} />}
                   </div>
                 )}
               </li>
