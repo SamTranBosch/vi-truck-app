@@ -13,9 +13,8 @@ lessons keep working offline once signed in.
 storing more about the child than learning progress.
 
 ## Rules (approved)
-- First sign-in on a device that already has progress asks whether that progress belongs to this account.
-  *Changed 2027-01-02:* the question stood in front of every new account. Each account now opens its own lessons at once; a parent can
-  move the device's old progress into the account from the parent area.
+- Progress made on the device without an account belongs to no account and is never shown or offered to one (changed 2027-01-02;
+  before, every account was offered it). It stays on the device untouched.
 - When devices differ, finished lessons from both are kept.
 - Only learning progress is stored online, under the account ID. Google's sign-in service holds name and email.
 - Each account can read and write only its own record.

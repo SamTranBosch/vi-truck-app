@@ -29,15 +29,6 @@ function mergeToday(a: Progress, b: Progress, resetAt: number): Progress['today'
   return { ...first, done: first.ids.filter((id) => first.done.includes(id) || second.done.includes(id)) };
 }
 
-/**
- * Move progress made without an account into an account. The lessons count as finished now, so that an earlier
- * "start over" of the account (maybe only known to the cloud yet) does not remove them. Settings and path stay the account's own.
- */
-export function claimProgress(account: Progress, device: Progress, now = Date.now()): Progress {
-  const completed = Object.fromEntries(Object.keys(device.completed).map((id) => [id, now]));
-  return mergeProgress({ ...device, completed, resetAt: account.resetAt, updatedAt: 0, path: account.path, today: null }, { ...account, today: null });
-}
-
 /** A restored file replaces everything, so it counts as a reset followed by finishing the lessons in the file. */
 export function restoreProgress(file: Progress, now = Date.now()): Progress {
   const completed = Object.fromEntries(Object.keys(file.completed).map((id) => [id, now]));

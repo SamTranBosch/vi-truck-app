@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PHRASES } from '../content/phrases';
 import { sfx, speak } from '../lib/audio';
 import { parseSyllable } from '../lib/vietnamese';
+import { Arrow } from './Arrow';
 import { Pic } from './Pic';
 
 let praiseCounter = 0;
@@ -56,7 +57,7 @@ export function SpeakButton({ text, label = 'Nghe lại' }: { text: string; labe
 export function PrevButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="btn btn-round btn-light" aria-label="Quay lại" onClick={onClick}>
-      ◀
+      <Arrow back />
     </button>
   );
 }
@@ -64,7 +65,7 @@ export function PrevButton({ onClick }: { onClick: () => void }) {
 export function NextButton({ onClick, glow = true }: { onClick: () => void; glow?: boolean }) {
   return (
     <button type="button" className={`btn btn-round btn-go${glow ? ' glow' : ''}`} aria-label="Tiếp" onClick={onClick}>
-      ▶
+      <Arrow />
     </button>
   );
 }

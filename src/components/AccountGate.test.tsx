@@ -4,7 +4,7 @@ import { WORLD1 } from '../content/world1';
 import { WORLDS } from '../content/worlds';
 import { rememberAccount, type Account, type Backend } from '../lib/account';
 import { setAudioBackend } from '../lib/audio';
-import { clearDeviceProgress, emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
+import { emptyProgress, parseProgress, saveProgress, STORAGE_KEY, type Progress } from '../lib/progress';
 import { AccountGate } from './AccountGate';
 
 const AN: Account = { uid: 'an', name: 'An' };
@@ -61,7 +61,7 @@ describe('AccountGate', () => {
   beforeEach(async () => {
     vi.useFakeTimers();
     // storage also has an in-memory fallback, which outlives localStorage.clear()
-    await clearDeviceProgress();
+    await saveProgress(emptyProgress());
     await saveProgress(emptyProgress(), 'an');
     await saveProgress(emptyProgress(), 'bi');
     localStorage.clear();
@@ -140,7 +140,6 @@ describe('AccountGate', () => {
 
   describe('progress already on the device', () => {
     beforeEach(() => saveProgress(p({ completed: { [L1]: 1 } })));
-    const move = () => screen.queryByRole('button', { name: /Chuyển 1 bài vào tài khoản/ });
 
     it('never gets in the way: each account opens its own lessons at once, and the old progress stays', async () => {
       const b = new Fake(AN);
@@ -161,34 +160,15 @@ describe('AccountGate', () => {
       expect(screen.getByRole('heading', { name: 'An bắt đầu từ đâu?' })).toBeInTheDocument();
     });
 
-    it('can be moved into the account from the parent area, after a second tap, even if the account was reset before', async () => {
+    it('no account hears about it: the parent area shows only what belongs to the account', async () => {
       const b = new Fake(AN);
-      b.cloud.an = p({ resetAt: 500, updatedAt: 500 });
+      b.cloud.an = p({});
       await open(b);
       await openParentArea();
-      fireEvent.click(move()!);
-      expect(count(0)).toBeInTheDocument();
-      const sure = () => screen.getByRole('button', { name: /Chắc chắn là của An/ });
-      fireEvent.click(sure()); // a child tapping fast in one place
-      await tick();
-      expect(count(0)).toBeInTheDocument();
-      await tick(1000);
-      fireEvent.click(sure());
-      await tick(3000);
-      expect(count(1)).toBeInTheDocument();
-      expect(Object.keys((b.cloud.an as Progress).completed)).toEqual([L1]);
-      expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
-      expect(move()).toBeNull();
+      expect(screen.getByText('Đã xong 0 bài.')).toBeInTheDocument();
+      expect(screen.getByRole('dialog')).not.toHaveTextContent(/Thiết bị này còn|chưa thuộc tài khoản|Chuyển .* bài/);
+      expect((b.cloud.an as Progress).completed).toEqual({});
     });
-  });
-
-  it('offers nothing to move when the device has no progress of its own', async () => {
-    const b = new Fake(AN);
-    b.cloud.an = p({});
-    await open(b);
-    await openParentArea();
-    expect(screen.getByText('An')).toBeInTheDocument();
-    expect(screen.queryByText(/chưa thuộc tài khoản nào/)).toBeNull();
   });
 
   describe('learning path', () => {

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { claimProgress, mergeProgress, restoreProgress, sameProgress } from './merge';
-import { clearDeviceProgress, emptyProgress, loadProgress, saveProgress, type Progress } from './progress';
+import { mergeProgress, restoreProgress, sameProgress } from './merge';
+import { emptyProgress, loadProgress, saveProgress, type Progress } from './progress';
 
 const p = (o: Partial<Progress>): Progress => ({ ...emptyProgress(), ...o });
 
@@ -38,15 +38,11 @@ describe('mergeProgress', () => {
   });
 });
 
-describe('restore and claim', () => {
+describe('restore', () => {
   it('a restored file replaces what the cloud has and survives the next merge', () => {
     const cloud = p({ completed: { x: 50 }, resetAt: 40, updatedAt: 50 });
     const m = mergeProgress(restoreProgress(p({ completed: { a: 10 } }), 1000), cloud);
     expect(Object.keys(m.completed)).toEqual(['a']);
-  });
-  it('claimed device progress is added to the account, even after an account reset', () => {
-    const m = claimProgress(p({ completed: { x: 500 }, resetAt: 400, updatedAt: 500 }), p({ completed: { a: 10 } }));
-    expect(Object.keys(m.completed).sort()).toEqual(['a', 'x']);
   });
 });
 
@@ -57,8 +53,6 @@ describe('storage per account', () => {
     await saveProgress(p({ completed: { d: 1 } }));
     expect((await loadProgress('u1')).completed).toEqual({ a: 1 });
     expect((await loadProgress('u2')).completed).toEqual({});
-    await clearDeviceProgress();
-    expect((await loadProgress()).completed).toEqual({});
-    expect((await loadProgress('u1')).completed).toEqual({ a: 1 });
+    expect((await loadProgress()).completed).toEqual({ d: 1 });
   });
 });

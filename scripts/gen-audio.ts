@@ -15,15 +15,12 @@
  * Options: --provider vieneu|fpt|zalo  --sets ID,ID|all  --voice ID  --speed N  --only "cá,cà"  --force  --dry
  * The same thing runs in GitHub Actions: Actions tab -> "Teacher voice" -> Run workflow.
  */
-import { spawnSync } from 'node:child_process';
 import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { allClips, type Wording } from './list-audio';
+import { allClips } from './list-audio';
 import { DEFAULT_SPEED, DEFAULT_VOICE, KEY_ENV, SAMPLE_TEXTS, VOICES, synthesize, type Provider } from './lib/tts';
 import { audioKey } from '../src/lib/audio';
-import { loadOverrides, modelText, needsVietnameseContext, spokenText } from './lib/pronounce';
+import { readRegistry, runVieneu } from './lib/vieneu';
 
 const args = process.argv.slice(2);
 const flag = (n: string) => args.includes(`--${n}`);
@@ -41,42 +38,6 @@ const ROOT = join(process.cwd(), 'public', 'audio');
 /** Clips of one voice live in their own folder: public/audio/<voice set>/<key>.mp3 + manifest.json */
 let OUT = ROOT;
 const only = opt('only', '').split(',').map((s) => s.trim().normalize('NFC')).filter(Boolean);
-
-interface SetDef {
-  id: string;
-  label: string;
-  note?: string;
-  voice: string;
-  method: 'plain' | 'pad' | 'carrier';
-  tempo: number;
-  shortTempo?: number;
-  /** 'north' = this voice says the Northern texts (src/content/northern.ts); default 'south' */
-  wording?: Wording;
-}
-const REGISTRY = join(process.cwd(), 'scripts', 'voice-sets.json');
-async function readRegistry(): Promise<{ default: string; sets: SetDef[] }> {
-  return JSON.parse(await readFile(REGISTRY, 'utf8'));
-}
-
-/** VieNeu-TTS runs here, not behind a web API: one Python process makes all the clips (the model loads once). */
-function runVieneu(jobs: { out: string; text: string }[], voice: string, def?: Pick<SetDef, 'method' | 'tempo' | 'shortTempo'>): number {
-  const file = join(tmpdir(), `vieneu-jobs-${process.pid}.json`);
-  // "say" = what the model is given when scripts/pronunciation.json corrects the text; the clip keeps the original key.
-  // "context" = a bare letter or English look-alike ("i", "in"): vieneu_synth.py speaks it inside a Vietnamese carrier phrase
-  const overrides = loadOverrides(join(process.cwd(), 'scripts', 'pronunciation.json'));
-  const job = (text: string) => {
-    const own = spokenText(text, overrides);
-    return { say: own === text ? modelText(text) : own, context: needsVietnameseContext(own) };
-  };
-  writeFileSync(file, JSON.stringify(jobs.map((j) => ({ ...j, ...job(j.text) }))));
-  const extra = def
-    ? ['--method', def.method, '--tempo', String(def.tempo), ...(def.shortTempo ? ['--short-tempo', String(def.shortTempo)] : [])]
-    : ['--tempo', speed];
-  const r = spawnSync(process.env.PYTHON ?? 'python3', [join(process.cwd(), 'scripts', 'vieneu_synth.py'), '--jobs', file, '--voice', voice, ...extra], {
-    stdio: 'inherit',
-  });
-  return r.status ?? 1;
-}
 
 function requireKey(): string {
   if (provider === 'vieneu') return '';
@@ -98,7 +59,7 @@ async function samples() {
     for (const voice of voices) {
       const dir = join(out, `vieneu-${voice}`);
       await mkdir(dir, { recursive: true });
-      bad += runVieneu(SAMPLE_TEXTS.map((text, i) => ({ text, out: join(dir, `${i + 1}-${audioKey(text)}.mp3`) })), voice) ? 1 : 0;
+      bad += runVieneu(SAMPLE_TEXTS.map((text, i) => ({ text, out: join(dir, `${i + 1}-${audioKey(text)}.mp3`) })), voice, { method: 'plain', tempo: Number(speed) }) ? 1 : 0;
     }
     if (bad) process.exit(2);
     return;

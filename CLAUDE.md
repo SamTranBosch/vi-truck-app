@@ -15,6 +15,7 @@ npm run security     # project security rules: outside hosts, trackers, database
 npm run audio:list   # every text the app can say, with its clip file name
 npm run asr:fetch    # speech model for "Kiểm tra phát âm" into public/asr/ (40 MB, not in git)
 npm run audio:check -- --set nam-thuc-doan-dem --only "ca,cà"   # what a speech recogniser hears in the clips
+npm run audio:retake -- --set nam-thuc-doan-dem --only "dê,vờ"  # make them again until the recogniser hears the right word
 npx tsx .claude/skills/lesson-voice/scripts/check-coverage.ts   # which voice clips are missing, per voice set
 ```
 CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pull request (see README, "Security checks"). A push to `main` deploys to GitHub Pages, so `main` is live.
@@ -30,6 +31,8 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 | `src/lib/vietnamese.ts` | syllable parser; quiz answers are computed from it |
 | `src/lib/audio.ts` | clip player, fallback to the phone's voice, sound effects |
 | `src/lib/asr/`, `SpeechCheck.tsx` | speech recognition on the phone, for the parent area |
+| `SayIt.tsx` | speaking practice for the child (off until a parent turns it on) |
+| `src/lib/report.ts`, `sound-fix.yml` | a parent reports wrong sounds -> GitHub issue -> clips made again -> pull request |
 | `src/lib/progress.ts`, `merge.ts`, `sync.ts`, `path.ts` | progress, merging devices, cloud sync, learning path |
 | `src/components/activities/` | one component per activity type |
 | `src/styles.css`, `src/lib/theme.ts` | all styling; day and night colours are tokens |
@@ -50,6 +53,8 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
   switch in `speech.coverage.test.tsx`.
 - **New field in `Progress`:** add it to `emptyProgress` and validate it in `parseProgress` (old saves lack it). `mergeProgress` keeps
   the newest device's value; add a rule there if that is wrong for the field.
+- **An account sees only its own data.** Never show, count or offer what another account, or the device without an account, has:
+  not as a hint or a question either. Anything kept on the device for an account has its uid in the key.
 - **Lesson ids are stored in children's progress.** Never rename or reuse one.
 - **Each world has exactly 16 lessons** (the 4 x 4 mud grid).
 

@@ -10,7 +10,7 @@ const fake = vi.hoisted(() => ({
   startRecording: vi.fn(),
 }));
 vi.mock('../lib/asr/listen', () => ({ createListener: () => fake.listener, startRecording: fake.startRecording }));
-vi.mock('../lib/audio', async (original) => ({ ...(await original<typeof import('../lib/audio')>()), clipUrl: () => '/clip.mp3' }));
+vi.mock('../lib/audio', async (original) => ({ ...(await original<typeof import('../lib/audio')>()), clipUrl: () => '/clip.mp3', activeVoice: () => 'nam-a' }));
 
 const play = vi.fn(async () => {});
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 0)); });
@@ -20,6 +20,7 @@ const BAI1 = WORLD1[1];
 describe('SpeechCheck', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     fake.listener.load.mockResolvedValue(undefined);
     fake.listener.listen.mockResolvedValue('ca');
     fake.startRecording.mockResolvedValue(fake.recording);
@@ -77,5 +78,44 @@ describe('SpeechCheck', () => {
     await click(/Ghi âm/);
     view.unmount();
     expect(stop).toHaveBeenCalled();
+  });
+
+  describe('automatic run', () => {
+    const start = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+    const finished = () => waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Đã kiểm tra/), { timeout: 15000 });
+
+    it('plays every word of the lesson, lists what was not heard, and runs only those again', async () => {
+      const view = open();
+      const count = screen.getByLabelText('Chữ cần kiểm tra').querySelectorAll('option').length;
+      start(/Tự phát và kiểm tra/);
+      await finished();
+      expect(play).toHaveBeenCalledTimes(count);
+      expect(screen.getByRole('button', { name: `Chạy lại ${count - 1} chữ chưa đạt` })).toBeInTheDocument(); // all but "ca"
+      view.unmount();
+      play.mockClear();
+      open(); // remembered after closing
+      start(/Chạy lại/);
+      await finished();
+      expect(play).toHaveBeenCalledTimes(count - 1);
+      expect(play).not.toHaveBeenCalledWith('ca');
+    }, 40000);
+
+    it('can be stopped', async () => {
+      open();
+      start(/Tự phát và kiểm tra/);
+      await settle();
+      start(/Dừng lại/);
+      await finished();
+      expect(play.mock.calls.length).toBeLessThan(3);
+    });
+  });
+
+  it('reports only the words the parent marked, with the voice', async () => {
+    open();
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Chữ cần kiểm tra'), { target: { value: 'dê' } });
+    await click(/Cô đọc sai/);
+    const body = new URL(screen.getByRole('link', { name: /Báo lỗi 1 chữ/ }).getAttribute('href')!).searchParams.get('body');
+    expect(body).toContain('voice: nam-a\nwords: dê\n');
   });
 });

@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { mulberry32 } from '../lib/rng';
+import { Arrow } from './Arrow';
 import { Mascot } from './Mascot';
 import { Pic } from './Pic';
 
@@ -54,9 +55,9 @@ export function Celebration({ title, label, hasPrev, hasNext, onPrev, onNext, on
         </div>
         <p className="celebrate-sub" lang="vi">{title}</p>
         <div className="celebrate-actions">
-          <button type="button" className="btn btn-round btn-light" aria-label="Bài trước" disabled={!hasPrev} onClick={onPrev}>◀</button>
+          <button type="button" className="btn btn-round btn-light" aria-label="Bài trước" disabled={!hasPrev} onClick={onPrev}><Arrow back /></button>
           <button type="button" className="btn btn-round btn-sky" aria-label="Về bản đồ" onClick={onMap}><Pic emoji="🗺️" className="pic-ui" /></button>
-          <button type="button" className="btn btn-round btn-go glow" aria-label="Bài tiếp" disabled={!hasNext} onClick={onNext}>▶</button>
+          <button type="button" className="btn btn-round btn-go glow" aria-label="Bài tiếp" disabled={!hasNext} onClick={onNext}><Arrow /></button>
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pic } from '../Pic';
 import { pic } from '../../content/pictures';
 import { speak } from '../../lib/audio';
+import { SayIt } from '../SayIt';
 import { Dots, NextButton, PrevButton, SpeakButton, WordText } from '../shared';
 import type { ActivityProps } from './types';
 
@@ -25,6 +26,7 @@ export function Meet({ activity, onDone }: ActivityProps<'meet'>) {
       <div className="act-actions">
         {i > 0 && <PrevButton onClick={() => setI(i - 1)} />}
         <SpeakButton text={word} />
+        <SayIt text={word} />
         <NextButton onClick={() => (last ? onDone() : setI(i + 1))} />
       </div>
     </div>

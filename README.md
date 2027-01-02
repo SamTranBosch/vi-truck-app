@@ -55,6 +55,16 @@ single letters and vần, so use it to decide what to listen to.
 **Northern wording.** With the Northern voice, lessons and phrases use Northern words ("mẹ", "bố", "nhé") on screen and aloud
 (`src/content/northern.ts`). This switches on by itself once that set has a clip for every Northern text.
 
+**Automatic run and reports.** In the same place, "Tự phát và kiểm tra" plays every word of a lesson (or of all later lessons) and lists
+those the recogniser did not hear; "Chạy lại … chữ chưa đạt" repeats only these, also after closing the app. The parent ticks the words
+that really sound wrong and presses "Báo lỗi": GitHub opens with a ready-made issue (voice and words, nothing about the child).
+`.github/workflows/sound-fix.yml` then makes the clips again and opens a pull request. It starts by itself for people with write
+access; for others, add the label `sound-fix`. For the pull request, turn on **Settings → Actions → General → Allow GitHub Actions to
+create and approve pull requests**; otherwise the workflow leaves a link in the issue.
+
+**Speaking practice.** Parent area -> "Luyện nói". Adds a microphone button to "làm quen" and "tập đọc". A word that was heard is
+praised; otherwise the teacher says it again. It is never counted as a mistake. The recording is heard on the phone and dropped.
+
 **Night mode.** Parent area -> "Chế độ ban đêm". The choice is saved with the progress.
 
 **Wording.** The teacher talks like a Southern woman: "con", "cô", "nghen", "nè" (`src/content/phrases.ts`). A clip is keyed by its

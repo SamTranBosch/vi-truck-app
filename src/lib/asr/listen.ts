@@ -57,6 +57,26 @@ export function createListener(base = import.meta.env.BASE_URL): SpeechListener 
   };
 }
 
+const IDLE_MS = 90_000;
+let shared: SpeechListener | null = null;
+let idle = 0;
+/** For the lessons: one listener for all of them, closed when nobody has spoken for a while (the model takes a lot of memory). */
+export async function hearChild(sound: Blob, onProgress: (share: number) => void): Promise<string> {
+  window.clearTimeout(idle);
+  const l = (shared ??= createListener());
+  try {
+    await l.load(onProgress);
+    return await l.listen(await sound.arrayBuffer());
+  } catch (e) {
+    l.close();
+    if (shared === l) shared = null;
+    throw e;
+  } finally {
+    window.clearTimeout(idle);
+    idle = window.setTimeout(() => { shared?.close(); shared = null; }, IDLE_MS);
+  }
+}
+
 export interface Recording {
   /** resolves when stopped, or by itself after 5 seconds; the microphone is off by then */
   done: Promise<Blob>;

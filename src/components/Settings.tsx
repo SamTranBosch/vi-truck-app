@@ -28,13 +28,10 @@ interface Props {
   account?: Account;
   synced?: boolean;
   onSignOut?: () => Promise<void>;
-  /** lessons finished on this device without an account */
-  unclaimed?: number;
-  onClaim?: () => void;
 }
 
 /** Parent area: sound on/off, back up / restore progress, start over. */
-export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut, unclaimed = 0, onClaim }: Props) {
+export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut }: Props) {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [checking, setChecking] = useState(false);
@@ -104,12 +101,6 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
               {leaving ? 'Đang đăng xuất…' : 'Đăng xuất'}
             </button>
             {leaveFailed && <p className="small" role="alert">Chưa đăng xuất được. Hãy kiểm tra mạng, mở lại ứng dụng rồi thử lại.</p>}
-            {unclaimed > 0 && (
-              <div className="claim">
-                <p className="small">Thiết bị này còn {unclaimed} bài đã học khi chưa đăng nhập, chưa thuộc tài khoản nào. Nếu là của {account.name}, có thể chuyển vào đây.</p>
-                <ConfirmButton className="btn-go" label={`Chuyển ${unclaimed} bài vào tài khoản`} confirm={`Chắc chắn là của ${account.name}?`} onConfirm={() => onClaim?.()} />
-              </div>
-            )}
           </section>
         )}
         {account && (
@@ -166,6 +157,13 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
           />
           Chế độ ban đêm (màu tối, dịu mắt)
         </label>
+        <label className="row-check">
+          <input type="checkbox" checked={progress.practice} onChange={(e) => onChange({ ...progress, practice: e.target.checked })} />
+          <span>
+            Luyện nói: bé đọc vào micro
+            <small className="voice-note"> Thêm nút micro ở bài làm quen và tập đọc. Lần đầu tải khoảng 40 MB. Giọng bé được nghe ngay trên máy, không lưu và không gửi đi đâu.</small>
+          </span>
+        </label>
         <section className="voices" aria-label="Giọng cô giáo">
           <h3>Giọng cô giáo</h3>
           <p className="small">
@@ -194,7 +192,7 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
             <summary>Kiểm tra phát âm (nghe và ghi âm)</summary>
             {checking && (
               <Suspense fallback={<p className="small">Đang tải…</p>}>
-                <SpeechCheck lessons={lessons} startLesson="bai-1" />
+                <SpeechCheck lessons={lessons} startLesson="bai-1" accountId={account?.uid} />
               </Suspense>
             )}
           </details>
