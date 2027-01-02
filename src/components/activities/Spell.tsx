@@ -1,3 +1,4 @@
+import { Arrow } from '../Arrow';
 import { useMemo, useState } from 'react';
 import { Pic } from '../Pic';
 import { pic } from '../../content/pictures';
@@ -70,7 +71,7 @@ export function Spell({ activity, onDone }: ActivityProps<'spell'>) {
           aria-label="Nghe cả vần"
           onClick={() => void speakSeq(tokens.map((t) => t.say))}
         >
-          ▶︎▶︎
+          <Arrow double />
         </button>
       </div>
     </div>

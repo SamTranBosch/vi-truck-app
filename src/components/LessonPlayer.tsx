@@ -1,3 +1,4 @@
+import { Arrow } from './Arrow';
 import { Glyph } from './Pic';
 import { useEffect, useState } from 'react';
 import type { Lesson } from '../content/types';
@@ -95,7 +96,7 @@ export function LessonPlayer({ lesson, index = 0, startStep = 0, onStep, onFinis
           ✕
         </button>
         <button type="button" className="btn btn-round btn-light" aria-label="Quay lại bước trước" disabled={step === 0} onClick={back}>
-          ◀
+          <Arrow back />
         </button>
         <ol className="steps" aria-label={`Bước ${step + 1} trên ${lesson.activities.length}`}>
           {lesson.activities.map((_, i) => (

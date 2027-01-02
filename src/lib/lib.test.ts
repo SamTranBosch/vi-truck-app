@@ -89,7 +89,11 @@ describe('progress', () => {
 
   it('drops entries that are not timestamps', () => {
     const p = parseProgress({ version: 1, completed: { a: 5, b: 'x', c: null }, soundOn: false });
-    expect(p).toEqual({ version: 1, completed: { a: 5 }, resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null, soundOn: false, musicOn: true, welcomed: true, misses: {}, resume: null, voice: null, theme: 'day' });
+    expect(p).toEqual({ version: 1, completed: { a: 5 }, resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null, soundOn: false, musicOn: true, welcomed: true, misses: {}, resume: null, voice: null, theme: 'day', practice: false });
+  });
+  it('speaking practice stays off until a parent turns it on', () => {
+    expect(parseProgress({ version: 1, completed: {} })?.practice).toBe(false);
+    expect(parseProgress({ version: 1, completed: {}, practice: true })?.practice).toBe(true);
   });
 });
 

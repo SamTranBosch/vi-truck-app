@@ -2,6 +2,8 @@
  * Speech to text on the device with tinyasr (Apache-2.0, github.com/dkaraush/tinyasr), compiled to WebAssembly.
  * No browser APIs here: the app's worker and scripts/check-clips.ts use the same code.
  */
+import { plainWords } from './same';
+
 export const SAMPLE_RATE = 16000;
 /** a clip of one short word is easier to find with silence around it */
 const PAD_SECONDS = 0.5;
@@ -53,11 +55,6 @@ export function mostHeard(text: string, times = REPEATS): string | null {
   const [best, n] = [...counts].sort((x, y) => y[1] - x[1])[0];
   return n * 2 > times ? best : null;
 }
-
-const plainWords = (text: string) => text.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean);
-
-/** Same words, whatever the capitals and punctuation. */
-export const sameWords = (a: string, b: string) => plainWords(a).join(' ') === plainWords(b).join(' ');
 
 /** What the model hears. One short word alone is often missed, so it is played to the model three times in a row. */
 export function hear(r: Recognizer, pcm: Float32Array): string {

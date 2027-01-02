@@ -4,6 +4,7 @@ import { PHRASES } from '../../content/phrases';
 import { readSay, readWords } from '../../content/speech';
 import { sfx, speak } from '../../lib/audio';
 import { Pic } from '../Pic';
+import { SayIt } from '../SayIt';
 import { Dots, NextButton, PrevButton, SpeakButton, WordText } from '../shared';
 import type { ActivityProps } from './types';
 
@@ -54,6 +55,7 @@ export function Read({ activity, onDone }: ActivityProps<'read'>) {
       <div className="act-actions">
         {i > 0 && <PrevButton onClick={() => go(i - 1)} />}
         <SpeakButton text={readSay(line)} label="Nghe cả câu" />
+        <SayIt text={readSay(line)} />
         <NextButton glow={ready} onClick={() => (last ? onDone() : go(i + 1))} />
       </div>
     </div>

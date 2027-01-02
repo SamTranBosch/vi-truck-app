@@ -1,4 +1,4 @@
-import { del, get, set } from 'idb-keyval';
+import { get, set } from 'idb-keyval';
 import type { Theme } from './theme';
 
 export interface LearningPath {
@@ -44,12 +44,14 @@ export interface Progress {
   reviews: Record<string, { at: number; misses: number }>;
   /** the short list of the day */
   today: TodayPlan | null;
+  /** speaking practice: a microphone button in the lessons; off until a parent turns it on */
+  practice: boolean;
 }
 
 export const STORAGE_KEY = 'xe-hoc-chu:progress';
 
 export function emptyProgress(): Progress {
-  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null, theme: 'day', resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null };
+  return { version: 1, completed: {}, soundOn: true, musicOn: true, welcomed: false, misses: {}, resume: null, voice: null, theme: 'day', resetAt: 0, updatedAt: 0, path: { start: null, hidden: [], at: 0 }, reviews: {}, today: null, practice: false };
 }
 
 /** Accepts anything and returns a valid Progress, or null when the shape is wrong. */
@@ -89,7 +91,7 @@ export function parseProgress(raw: unknown): Progress | null {
   return {
     path: { start, hidden: strings(dp.hidden), at: time(dp.at) }, reviews, today,
     version: 1, completed, soundOn: d.soundOn !== false, musicOn: d.musicOn !== false, welcomed, misses, resume, voice, theme: d.theme === 'night' ? 'night' : 'day',
-    resetAt: time(d.resetAt), updatedAt: time(d.updatedAt),
+    resetAt: time(d.resetAt), updatedAt: time(d.updatedAt), practice: d.practice === true,
   };
 }
 
@@ -123,36 +125,16 @@ export async function loadProgress(uid?: string): Promise<Progress> {
   return parseProgress(await read(keyFor(uid))) ?? emptyProgress();
 }
 
-/** Resolves to true when it was really stored, not only kept in memory. */
-export async function saveProgress(p: Progress, uid?: string): Promise<boolean> {
+export async function saveProgress(p: Progress, uid?: string): Promise<void> {
   const key = keyFor(uid);
-  let stored = false;
   memory.set(key, p);
   try {
     window.localStorage.setItem(key, JSON.stringify(p));
-    stored = true;
   } catch {
     /* ignore */
   }
   try {
     await set(key, p);
-    stored = true;
-  } catch {
-    /* ignore */
-  }
-  return stored;
-}
-
-/** Forget the progress saved without an account (after it was moved into one). */
-export async function clearDeviceProgress(): Promise<void> {
-  memory.delete(STORAGE_KEY);
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* ignore */
-  }
-  try {
-    await del(STORAGE_KEY);
   } catch {
     /* ignore */
   }

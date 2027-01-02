@@ -12,6 +12,7 @@
     "audio:gen": "tsx scripts/gen-audio.ts",
     "asr:fetch": "tsx scripts/fetch-asr.ts",
     "audio:check": "tsx scripts/check-clips.ts",
+    "audio:retake": "tsx scripts/retake-clips.ts",
     "security": "tsx scripts/security-check.ts"
   },
   "keywords": [],

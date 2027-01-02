@@ -496,7 +496,6 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .signin-note { margin: 0; max-width: 340px; text-align: center; font-weight: 700; }
 .welcome .modal-card p { margin: 0 0 8px; }
 .account { margin-bottom: 16px; }
-.claim { margin-top: 10px; background: var(--highlight); border: 2px solid var(--sun); border-radius: 12px; padding: 4px 12px 10px; }
 
 /* learning path of an account */
 .start-picker { display: grid; gap: 8px; }
@@ -524,3 +523,27 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
   .map.has-today .banner { min-height: 0; font-size: 1rem; }
   .map.has-today .play-next { height: 60px; margin-top: 0; font-size: 2rem; }
 }
+
+/* arrows are drawings (Arrow.tsx), sized by the button's font size */
+.btn { -webkit-appearance: none; appearance: none; }
+.arrow { display: block; height: 1em; width: auto; flex: none; fill: currentColor; }
+.arrow.back { transform: scaleX(-1); }
+.play-next { padding: 0; line-height: 1; grid-auto-flow: column; justify-content: center; align-content: center; gap: 6px; }
+
+/* speaking practice */
+.act-actions { flex-wrap: wrap; }
+.btn-mic { background: var(--sun); color: var(--on-bright); }
+.btn-mic svg { width: 55%; height: 55%; fill: currentColor; }
+.btn-mic .line { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.btn-mic.record { background: var(--danger); color: #fff; animation: glow 0.9s ease-in-out infinite; }
+.btn-mic.good { background: var(--leaf); color: #fff; }
+.say-note { flex-basis: 100%; text-align: center; font-size: 0.95rem; }
+.say-note:empty { display: none; }
+
+/* sound check: the running word and the words to report */
+.speech-now { font-family: var(--font-text); font-size: 2rem; font-weight: 700; text-align: center; margin: 4px 0; }
+.speech-list { list-style: none; padding: 0; margin: 8px 0; max-height: 40dvh; overflow-y: auto; }
+.speech-list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--shade-soft); }
+.speech-list .row-check { flex: 1; margin: 0; }
+.speech-list .btn { min-height: 48px; min-width: 48px; padding: 0 10px; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: inherit; }

@@ -1,9 +1,11 @@
+import { Arrow } from './components/Arrow';
 import { Pic, picUrl } from './components/Pic';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PHRASES } from './content/phrases';
 import { ALL_LESSONS, NORTHERN_LESSONS, NORTHERN_WORLDS, WORLDS, worldOpen } from './content/worlds';
 import { Celebration } from './components/Celebration';
 import { LessonPlayer } from './components/LessonPlayer';
+import { PracticeContext } from './components/SayIt';
 import { Settings } from './components/Settings';
 import { StartPicker } from './components/StartPicker';
 import { TodayList } from './components/TodayList';
@@ -12,11 +14,9 @@ import { Welcome } from './components/Welcome';
 import { chooseVoice, inWording, isNorthernWording, onWordingChange, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
 import type { Account, Backend } from './lib/account';
 import { currentEnv, needsInstallHint } from './lib/install';
-import { claimProgress } from './lib/merge';
 import { setMissListener } from './lib/misses';
 import { duckMusic, setMusicEnabled, startMusic } from './lib/music';
 import {
-  clearDeviceProgress,
   doneCount,
   emptyProgress,
   loadProgress,
@@ -42,8 +42,6 @@ const QUICK_TAPS_MS = 1500;
 const FIRST_SYNC_WAIT_MS = 5000;
 /** signing out waits this long at most for the last upload; what is left stays on the device */
 const SIGN_OUT_WAIT_MS = 4000;
-
-const doneIds = (p: Progress) => Object.keys(p.completed);
 
 interface Props {
   /** signed-in account; without one the progress is the device's own, as before accounts */
@@ -74,8 +72,6 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const [holding, setHolding] = useState(false);
   const holdTimer = useRef<number | null>(null);
   const taps = useRef<number[]>([]);
-  /** lessons finished on this device before anybody signed in; they belong to no account until a parent says so */
-  const [unclaimed, setUnclaimed] = useState<Progress | null>(null);
   const unlocked = useRef(false);
   const latest = useRef<Progress | null>(null);
   const playingRef = useRef<string | null>(null);
@@ -97,15 +93,6 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
       setSpeakingListener(null);
       setMusicEnabled(false); // signed out: no music on the sign-in screen
     };
-  }, [uid]);
-
-  useEffect(() => {
-    if (!uid) return;
-    let alive = true;
-    void loadProgress().then((p) => {
-      if (alive && doneIds(p).length) setUnclaimed(p);
-    });
-    return () => { alive = false; };
   }, [uid]);
 
   const theme = progress?.theme ?? 'day';
@@ -146,15 +133,6 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     const t = window.setTimeout(() => setFirstSync(true), FIRST_SYNC_WAIT_MS);
     return () => window.clearTimeout(t);
   }, []);
-
-  const claim = async () => {
-    const cur = latest.current;
-    if (!unclaimed || !cur) return;
-    setUnclaimed(null);
-    update(claimProgress(cur, unclaimed));
-    // taken off the device only when it is safe in the account
-    if (await saveProgress(latest.current!, uid)) await clearDeviceProgress();
-  };
 
   const signOut = async () => {
     await Promise.race([sync.current?.flush(), new Promise((r) => window.setTimeout(r, SIGN_OUT_WAIT_MS))]);
@@ -311,6 +289,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   return (
     <div className="app" onPointerDownCapture={firstTap}>
       {lesson ? (
+        <PracticeContext.Provider value={progress.practice}>
         <LessonPlayer
           key={`${lesson.id}:${northern}`}
           lesson={lesson}
@@ -320,6 +299,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           onFinish={() => finish(lesson.id)}
           onExit={() => setPlaying(null)}
         />
+        </PracticeContext.Provider>
       ) : (
         <main className={`map${account && progress.today?.ids.length ? ' has-today' : ''}`}>
           <header className="map-bar">
@@ -390,7 +370,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
                 if (next) openLesson(next.id);
               }}
             >
-              <span className="play-tri" aria-hidden="true">▶</span>
+              <Arrow />
             </button>
           )}
           {allDone && !todayNext && nextWorld && nextOpen && (
@@ -404,7 +384,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
                 void speak(PHRASES.nextTruck);
               }}
             >
-              <Pic emoji={nextWorld.icon} className="pic-ui" /> <span className="play-tri" aria-hidden="true">▶</span>
+              <Pic emoji={nextWorld.icon} className="pic-ui" /> <Arrow />
             </button>
           )}
         </main>
@@ -443,8 +423,6 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           account={account}
           synced={syncStatus === 'synced'}
           onSignOut={signOut}
-          unclaimed={unclaimed ? doneIds(unclaimed).length : 0}
-          onClaim={() => void claim()}
           onReset={() => {
             update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice, theme: progress.theme });
             setJustWiped(null);

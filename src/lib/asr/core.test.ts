@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hear, mostHeard, sameWords, SAMPLE_RATE, trimQuiet } from './core';
+import { hear, mostHeard, SAMPLE_RATE, trimQuiet } from './core';
 
 const sound = (seconds: number) => new Float32Array(Math.round(seconds * SAMPLE_RATE)).fill(0.5);
 
@@ -33,10 +33,5 @@ describe('hearing a word', () => {
     const x = new Float32Array(SAMPLE_RATE * 2);
     x.set(sound(0.3), SAMPLE_RATE);
     expect(trimQuiet(x).length / SAMPLE_RATE).toBeCloseTo(0.4, 1);
-  });
-
-  it('compares words without capitals and punctuation, but with tones', () => {
-    expect(sameWords('Ca.', 'ca')).toBe(true);
-    expect(sameWords('cà', 'ca')).toBe(false);
   });
 });

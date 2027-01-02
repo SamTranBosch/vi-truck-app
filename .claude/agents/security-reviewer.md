@@ -17,6 +17,8 @@ Do not run scripts or install packages that the change adds; read them.
    - **Personal data:** does anything new reach Firestore, a log, a file export or a web address? Only progress may be stored in
      Firestore; name and e-mail stay on the device.
    - **Accounts:** can one account's progress show up in another, on a shared phone, after signing out, or in a sync still running?
+     Progress made on the device without an account counts as somebody else's: showing it, its number of lessons, or an offer to
+     move it is a **must fix**, even when a parent would have to confirm.
    - **Data from outside:** cloud records and restored files must go through `parseProgress`. Is every new field validated there?
    - **Firestore rules:** is access still limited to the owner? The published rules may differ from the file; say so if they changed.
    - **Packages:** is a new one needed, known and spelled right? Does it run install scripts or contact a server?

@@ -61,6 +61,8 @@ Keep all sets complete. A set with gaps switches to the phone's voice in the mid
 3. Remake it: `npm run audio:gen -- --provider vieneu --sets all --only "cờ" --force` (or the workflow's `only` + `force`).
    `--only` needs the exact full text ("0 clips" means no match) and splits on commas. For a text that
    contains a comma, delete its `<key>.mp3` in each set and generate without `--only` and `--force`.
+   When the text is right but one take came out badly, `npm run audio:retake -- --set <id> --only "dê,vờ"` makes takes until the
+   recogniser hears the word (reports from the app do the same through `sound-fix.yml`).
 4. Raise `CLIP_VERSION` in `src/lib/clip-version.ts`, or phones keep the old clip. `npm run audio:check -- --set all --only "cờ"` shows what
    a speech recogniser hears (run `npm run asr:fetch` once before); it helps with words, less with single letters.
 5. A real recording also works: save it as `<key>.mp3` (key from `npm run audio:list`) in the set's folder. `--force` would overwrite it.

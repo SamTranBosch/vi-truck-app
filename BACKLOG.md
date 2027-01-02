@@ -50,7 +50,8 @@ A web app that teaches Vietnamese to a 5-year-old. Each truck picture is covered
 
 ### Learning features
 - [ ] Review mode: finished tiles come back as short spaced-repetition games in a "garage"
-- [ ] Speaking practice for the child (the parent area has the recording and recognition since 2027-01-02: `SpeechCheck.tsx`)
+- [x] Speaking practice for the child: microphone button in "làm quen" and "tập đọc" (`SayIt.tsx`), turned on by a parent
+- [ ] Speaking practice: try it with a real 5-year-old (is the recogniser kind enough? `ENOUGH` in `SayIt.tsx`), then stories and picture naming
 - [ ] Smarter tracing: check stroke order and direction, not only shape
 - [ ] Pre-reading stage before letters (listening, rhymes, simple words), slower pacing than school Grade 1
 - [ ] More truck worlds: dump truck, crane, cement mixer, tow truck… each tied to vocabulary (e.g. "bánh xe" for wheel)

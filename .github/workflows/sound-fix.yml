@@ -1,0 +1,73 @@
+name: Fix reported sounds
+
+# A parent reports wrong-sounding words in the app ("Kiểm tra phát âm" -> "Báo lỗi"), which opens an issue. This makes those
+# clips again and opens a pull request to listen to. Nothing goes live until somebody merges it.
+# Only issues of people who can write to this repository start it; for others, a member adds the label "sound-fix".
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: sound-fix-${{ github.event.issue.number }}
+
+jobs:
+  fix:
+    if: >-
+      startsWith(github.event.issue.title, '[Âm thanh]') &&
+      ((github.event.action == 'opened' && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)) ||
+       (github.event.action == 'labeled' && github.event.label.name == 'sound-fix'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install VieNeu-TTS and ffmpeg
+        run: |
+          # the same versions as in audio.yml, so the voice stays the same
+          pip install vieneu==3.8.7 tokenizers==0.23.3 sea-g2p==0.11.0 soundfile numpy
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: npm run asr:fetch
+      - name: Make the reported clips again
+        env:
+          # text typed by a person: only known voices and words are taken from it (src/lib/report.ts)
+          REPORT: ${{ github.event.issue.body }}
+        run: npm run audio:retake -- --report --summary "$RUNNER_TEMP/summary.md"
+      - name: Test (checks do not start by themselves on a pull request made by a workflow)
+        run: npm run typecheck && npm test && npm run security
+      - name: Open a pull request
+        run: |
+          if git diff --quiet -- public/audio; then
+            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/summary.md"
+            exit 0
+          fi
+          BRANCH="sound-fix/issue-$ISSUE-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add public/audio src/lib/clip-version.ts
+          git commit -m "Make reported teacher clips again (issue $ISSUE)"
+          git push origin "$BRANCH"
+          { cat "$RUNNER_TEMP/summary.md"; echo; echo "Listen to the changed clips, then merge. Refs #$ISSUE"; } > "$RUNNER_TEMP/pr.md"
+          if ! gh pr create --head "$BRANCH" --title "Make reported teacher clips again (issue $ISSUE)" --body-file "$RUNNER_TEMP/pr.md"; then
+            # Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests" is off
+            { cat "$RUNNER_TEMP/summary.md"; echo; echo "Open the pull request here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1"; } > "$RUNNER_TEMP/note.md"
+            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/note.md"
+          fi
+      - name: Say when it did not work
+        if: failure()
+        run: gh issue comment "$ISSUE" --body "The clips could not be made again. See the log of the run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
