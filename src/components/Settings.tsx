@@ -192,7 +192,8 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
             <summary>Kiểm tra phát âm (nghe và ghi âm)</summary>
             {checking && (
               <Suspense fallback={<p className="small">Đang tải…</p>}>
-                <SpeechCheck lessons={lessons} startLesson="bai-1" accountId={account?.uid} />
+                {/* marked words belong to one voice */}
+                <SpeechCheck key={activeVoice()} lessons={lessons} startLesson="bai-1" accountId={account?.uid} />
               </Suspense>
             )}
           </details>

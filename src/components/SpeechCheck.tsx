@@ -5,7 +5,7 @@ import { createListener, startRecording, type Recording, type SpeechListener } f
 import { sameRhyme, soundsLike } from '../lib/asr/same';
 import { activeVoice, clipUrl, DEVICE_VOICE, getAudioBackend, inWording, isNorthernWording } from '../lib/audio';
 import { duckMusic } from '../lib/music';
-import { reportLink } from '../lib/report';
+import { ReportLink } from './ReportLink';
 
 /** The letters and words of a lesson, without its sentences. */
 function wordsOf(lesson: Lesson | undefined): string[] {
@@ -215,7 +215,6 @@ export function SpeechCheck({ lessons, startLesson, accountId }: { lessons: Less
 
   if (!lesson) return null;
   const listed = [...new Set([...wrong, ...failed.keys()])];
-  const report = wrong.size > 0 && busy !== 'run' && activeVoice() !== DEVICE_VOICE ? reportLink(activeVoice(), [...wrong]) : null;
   return (
     <div className="speech-check">
       <p className="small">
@@ -265,13 +264,7 @@ export function SpeechCheck({ lessons, startLesson, accountId }: { lessons: Less
           </ul>
         </section>
       )}
-      {report && (
-        <div>
-          <a className="btn btn-go" href={report.url} target="_blank" rel="noopener noreferrer">Báo lỗi {wrong.size} chữ</a>
-          {report.whole && <p className="small">Nhiều chữ quá nên báo lỗi sẽ yêu cầu kiểm tra và đọc lại cả giọng này, không cần gửi nhiều lần.</p>}
-          <p className="small">Mở GitHub với nội dung viết sẵn: tên giọng và các chữ sai, không có thông tin của bé. Đăng nhập GitHub rồi bấm gửi (Create). Báo lỗi này ai cũng xem được. Sau đó các chữ này được tự động đọc lại.</p>
-        </div>
-      )}
+      {wrong.size > 0 && busy !== 'run' && activeVoice() !== DEVICE_VOICE && <ReportLink voice={activeVoice()} words={[...wrong]} />}
       <h4>Kiểm tra từng chữ</h4>
       <label className="speech-pick">
         Chữ

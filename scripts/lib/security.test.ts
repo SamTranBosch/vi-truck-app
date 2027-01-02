@@ -9,9 +9,12 @@ describe('security checks', () => {
     expect(rules('src/lib/report.ts', "const u = 'https://github.com/SamTranBosch/vi-truck-app/issues/new'")).toEqual([]);
     expect(rules('src/a.ts', "const u = 'https://github.com/a/b/issues/new'")).toEqual(['outside-host']);
     expect(rules('src/lib/report.ts', "const u = 'https://github.com/a/b'")).toEqual(['outside-host']);
-    expect(rules('src/a.tsx', 'const report = reportLink(v, w);\n<a className="btn" href={report.url}>')).toEqual([]);
-    expect(rules('src/a.ts', 'void fetch(reportLink(v, w).url)')).toEqual(['outside-host']);
-    expect(rules('src/a.ts', 'void fetch(report.url)')).toEqual(['outside-host']);
+    const user = 'src/components/ReportLink.tsx';
+    expect(rules(user, 'const report = reportLink(voice, words);\n<a className="btn" href={report.url} rel="x">')).toEqual([]);
+    for (const bad of ['const report = await fetch(reportLink(v, w).url)', 'const report = reportLink(v, w).url;', 'const { url } = report;', "send(report['url'])", 'void fetch(report.url)'])
+      expect(rules(user, bad), bad).toEqual(['outside-host']);
+    expect(rules('src/a.ts', 'const report = reportLink(voice, words);')).toEqual(['outside-host']);
+    expect(rules('src/a.ts', "import { reportLink as x } from './lib/report';")).toEqual(['outside-host']);
     expect(rules('src/a.ts', 'navigator.sendBeacon(u, d)')).toEqual(['outside-host']);
     expect(rules('src/a.ts', "import { getAnalytics } from 'firebase/analytics';")).toEqual(['tracker']);
     expect(rules('package.json', '"@sentry/react": "^9.0.0"')).toEqual(['tracker']);

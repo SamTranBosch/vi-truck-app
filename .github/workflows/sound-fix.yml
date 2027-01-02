@@ -26,7 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8]
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -46,6 +46,7 @@ jobs:
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - run: npm run asr:fetch
       - name: Make the reported clips again
+        timeout-minutes: 90
         env:
           # text typed by a person: only known voices and words are taken from it (src/lib/report.ts)
           REPORT: ${{ github.event.issue.body }}
@@ -53,16 +54,44 @@ jobs:
         run: |
           mkdir out
           npm run audio:retake -- --report --replace --part "$PART/8" --summary "out/summary-$PART.md"
+      - name: Collect the clips (also when the time ran out)
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p out
           git diff --name-only -z -- public/audio | xargs -0 -r cp --parents -t out
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: clips-${{ matrix.part }}
           path: out
 
+  # A pull request made by a workflow starts no checks of its own, so they run here, without write access.
+  check:
+    needs: make
+    if: ${{ !cancelled() && needs.make.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: clips-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/clips
+      - run: |
+          if [ -d "$RUNNER_TEMP/clips/public" ]; then cp -r "$RUNNER_TEMP/clips/public" .; fi
+          npm run typecheck && npm test && npm run security
+
   # May write, so it installs and runs nothing from outside.
   publish:
     # when some of the parts failed, the clips of the others are still worth having
-    needs: make
+    needs: [make, check]
     if: ${{ !cancelled() && needs.make.result != 'skipped' }}
     runs-on: ubuntu-latest
     permissions:
@@ -72,6 +101,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ISSUE: ${{ github.event.issue.number }}
+      CHECKS: ${{ needs.check.result }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -84,6 +114,7 @@ jobs:
           OUT="$RUNNER_TEMP/clips"
           # one line per result, all parts together
           cat "$OUT"/summary-*.md > "$RUNNER_TEMP/summary.md"
+          echo "Checks (typecheck, tests, security): $CHECKS" >> "$RUNNER_TEMP/summary.md"
           # replace clips that exist already, nothing else
           git ls-files -z 'public/audio/*.mp3' | while IFS= read -r -d '' f; do
             if [ -f "$OUT/$f" ] && [ ! -L "$OUT/$f" ]; then cp "$OUT/$f" "$f"; fi

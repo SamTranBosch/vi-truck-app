@@ -14,6 +14,7 @@ export interface Finding {
 const ALLOWED_HOSTS = new Set(['www.w3.org']);
 /** The one outside page a parent can open (a link, never contacted by the app): a new issue in this project, built in this file. */
 const REPORT_LINK = { path: 'src/lib/report.ts', url: "'https://github.com/SamTranBosch/vi-truck-app/issues/new'" };
+const REPORT_USER = 'src/components/ReportLink.tsx';
 const PUBLIC_ENV = /^VITE_FIREBASE_(API_KEY|AUTH_DOMAIN|PROJECT_ID|APP_ID)=/;
 const TRACKERS = /firebase\/(analytics|performance|messaging|remote-config)|@sentry\/|mixpanel|amplitude|posthog|hotjar|segment-analytics|@segment\/|google-analytics|googletagmanager|react-ga|facebook-pixel|fullstory|logrocket/;
 const UNSAFE = /dangerouslySetInnerHTML|\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/;
@@ -38,8 +39,9 @@ export function checkFile(path: string, text: string): Finding[] {
       const hosts = [...own.matchAll(/\b(?:https?|wss?):\/\/([^/\s'"`)<]*)/g)].map((m) => m[1]);
       if (hosts.some((h) => !ALLOWED_HOSTS.has(h)) || /sendBeacon|new WebSocket|new EventSource/.test(l))
         add('outside-host', n, 'The app may not contact outside services. If this is needed, agree on it, then add the host to scripts/lib/security.ts.');
-      // kept in "report", whose url may only be the target of a link
-      if (path !== REPORT_LINK.path && ((/\breportLink\(/.test(l) && !/const report = /.test(l)) || (/\breport\??\.url\b/.test(l) && !/<a [^>]*href=\{report\.url\}/.test(l))))
+      // one component may use the address, as the target of a link; it may not send anything itself
+      const rest = l.replace('const report = reportLink(voice, words);', '').replace(/(<a [^>]*href=)\{report\.url\}/, '$1');
+      if (path === REPORT_USER ? /reportLink\(|\burl\b|\breport\[|\bfetch\b|XMLHttpRequest|\blocation\b|window\./.test(rest) : path !== REPORT_LINK.path && /\breportLink\b|lib\/report'/.test(l))
         add('outside-host', n, 'The report address may only be used as a link that a parent taps.');
       if (UNSAFE.test(l)) add('unsafe-code', n, 'This can run text as code or HTML. Let React render the text instead.');
     });
