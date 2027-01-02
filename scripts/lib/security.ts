@@ -15,6 +15,8 @@ const ALLOWED_HOSTS = new Set(['www.w3.org']);
 /** The one outside page a parent can open (a link, never contacted by the app): a new issue in this project, built in this file. */
 const REPORT_LINK = { path: 'src/lib/report.ts', url: "'https://github.com/SamTranBosch/vi-truck-app/issues/new'" };
 const REPORT_USER = 'src/components/ReportLink.tsx';
+const IS_ADMIN =
+  "function isAdmin() { return request.auth != null && exists(accessPath()) && get(accessPath()).data.get('admin', false) == true && get(accessPath()).data.get('blocked', false) == false; }";
 const PUBLIC_ENV = /^VITE_FIREBASE_(API_KEY|AUTH_DOMAIN|PROJECT_ID|APP_ID)=/;
 const TRACKERS = /firebase\/(analytics|performance|messaging|remote-config)|@sentry\/|mixpanel|amplitude|posthog|hotjar|segment-analytics|@segment\/|google-analytics|googletagmanager|react-ga|facebook-pixel|fullstory|logrocket/;
 const UNSAFE = /dangerouslySetInnerHTML|\.(inner|outer)HTML\s*=|insertAdjacentHTML|document\.write|\beval\(|new Function\(/;
@@ -57,9 +59,15 @@ export function checkFile(path: string, text: string): Finding[] {
   if (path === 'firestore.rules') {
     for (const m of text.replace(/\/\/.*/g, (c) => ' '.repeat(c.length)).matchAll(/\ballow\b[^;]*;/g)) {
       const condition = m[0].replace(/\s+/g, ' ').split(/: ?if /)[1] ?? '';
-      if (!condition.includes('request.auth.uid == uid') || condition.includes('||'))
-        add('open-database', text.slice(0, m.index).split('\n').length, 'Every allow must require request.auth.uid == uid, with no "or", so nobody can read another child\'s record.');
+      const record = [...text.slice(0, m.index).matchAll(/match \/(\w+)\/\{/g)].at(-1)?.[1];
+      const owner = /^request\.auth != null && request\.auth\.uid == uid\b/.test(condition);
+      // admins may see who uses the app, never a child's progress
+      const admin = /^isAdmin\(\)(;| &&)/.test(condition) && ['users', 'access', 'feedback', 'replies'].includes(record ?? '');
+      if (!(owner || admin) || condition.includes('||'))
+        add('open-database', text.slice(0, m.index).split('\n').length, 'Every allow must start with the owner of the record (request.auth.uid == uid) or, outside progress, with isAdmin(), and have no "or".');
     }
+    if (text.includes('isAdmin()') && !text.replace(/\s+/g, ' ').includes(IS_ADMIN))
+      add('open-database', 1, 'isAdmin() was changed. Test the new rule in the Firestore emulator, then change IS_ADMIN here as well.');
   }
 
   if (name !== 'package-lock.json' && name !== 'security.test.ts')

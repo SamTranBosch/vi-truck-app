@@ -1,4 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { userCode } from '../lib/people';
+import { PRIVACY_NOTE } from '../lib/privacy';
 import { DEVICE_VOICE, activeVoice, audioClipCount, onWordingChange, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
 import type { Lesson, World } from '../content/types';
 import type { Account } from '../lib/account';
@@ -27,11 +29,15 @@ interface Props {
   /** signed-in Google account, if the app uses accounts */
   account?: Account;
   synced?: boolean;
+  /** an admin blocked this account: nothing is saved online */
+  blocked?: boolean;
+  /** opens the admin page; only given to admins */
+  onAdmin?: () => void;
   onSignOut?: () => Promise<void>;
 }
 
 /** Parent area: sound on/off, back up / restore progress, start over. */
-export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, onSignOut }: Props) {
+export function Settings({ progress, onChange, onReset, onClose, lessons = [], installHint = false, worlds = [], openAll = false, onOpenAll, onJump, account, synced = false, blocked = false, onAdmin, onSignOut }: Props) {
   const [text, setText] = useState('');
   const [msg, setMsg] = useState('');
   const [checking, setChecking] = useState(false);
@@ -92,7 +98,10 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
           <section className="account" aria-label="Tài khoản">
             <h3>Tài khoản</h3>
             <p><strong>{account.name}</strong></p>
-            <p className="small">{synced ? 'Tiến độ đã được đồng bộ.' : 'Tiến độ đang ở trên thiết bị, sẽ tự đồng bộ khi có mạng.'}</p>
+            <p className="small">Mã tài khoản: <strong>{userCode(account.uid)}</strong></p>
+            <p className="small">{PRIVACY_NOTE}</p>
+            <p className="small">{blocked ? 'Tài khoản này đã bị khoá nên tiến độ không được lưu trực tuyến. Bé vẫn học được trên máy này.' : synced ? 'Tiến độ đã được đồng bộ.' : 'Tiến độ đang ở trên thiết bị, sẽ tự đồng bộ khi có mạng.'}</p>
+            {onAdmin && <p><button type="button" className="btn btn-sky" onClick={onAdmin}>Quản trị</button></p>}
             <button
               type="button"
               className="btn btn-light"

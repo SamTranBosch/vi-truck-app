@@ -27,7 +27,7 @@ as a file (move a child to a new device), reset.
 Sign-in is required when `.env.production` has the four Firebase values (public identifiers, not secrets); setup steps: `docs/GOOGLE_LOGIN_SETUP.md`.
 Every account has the same lessons and its own progress. The app plays from the copy on the device (`xe-hoc-chu:progress:<uid>`),
 so it works offline, and merges it with the Firestore document `progress/<uid>` (`src/lib/sync.ts`, `src/lib/merge.ts`): finished
-lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
+lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Progress and the days the app was opened are stored there, no
 name or email. Lessons finished on the device before anybody signed in belong to no account; a parent can move them into one in the parent
 area. Sign-out is there too. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
 

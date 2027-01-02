@@ -29,3 +29,5 @@ From the home-screen icon: sign in, finish a lesson, open the app on a second de
 - `auth/operation-not-allowed`: Google is not enabled (step 1.2).
 - The parent area keeps saying progress is waiting to sync while online: the database or its rules are missing (step 2).
 - To turn accounts off again: empty the values in `.env.production` and push. Progress made in accounts stays in Firebase.
+
+The admin page (accounts, blocking): `docs/ADMIN_SETUP.md`.
