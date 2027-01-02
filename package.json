@@ -1,6 +1,6 @@
 {
   "name": "vi-truck-app",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Xe Hoc Chu - Vietnamese letters for a 5-year-old (fire truck world)",
   "scripts": {
     "dev": "vite --host",

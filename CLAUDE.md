@@ -35,7 +35,7 @@ CI runs typecheck, tests, build and `audio:list`; `security.yml` checks every pu
 | `SayIt.tsx` | speaking practice for the child (off until a parent turns it on) |
 | `src/lib/report.ts`, `sound-fix.yml` | a parent reports wrong sounds -> GitHub issue -> clips made again -> pull request |
 | `src/lib/progress.ts`, `merge.ts`, `sync.ts`, `path.ts` | progress, merging devices, cloud sync, learning path |
-| `src/lib/people.ts`, `Admin.tsx`, `firestore.rules` | admin page: accounts, roles, blocking (`docs/ADMIN_SETUP.md`) |
+| `src/lib/people.ts`, `usage.ts`, `Admin.tsx`, `firestore.rules` | admin page: accounts, roles, blocking, numbers (`docs/ADMIN_SETUP.md`) |
 | `src/components/activities/` | one component per activity type |
 | `src/styles.css`, `src/lib/theme.ts` | all styling; day and night colours are tokens |
 | `scripts/` | voice generation; `public/audio/<set-id>/` holds the clips |
