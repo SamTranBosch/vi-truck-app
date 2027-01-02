@@ -14,12 +14,18 @@ export interface Usage {
 const DAY_MS = 86_400_000;
 const number = (day: string) => Math.round(Date.parse(`${day}T00:00:00Z`) / DAY_MS);
 
-/** The numbers of the admin page. `today` is the admin's own day, '2027-01-02'. */
-export function usage(people: Person[], today: string): Usage {
+/** No day before this was ever recorded: an earlier one comes from a phone with a wrong clock. */
+const FIRST_DAY = '2027-01-01';
+
+/** The day in Vietnam, where the children are, also for an admin who is travelling. */
+export const vietnamDay = (now = Date.now()) => new Date(now + 7 * 3_600_000).toISOString().slice(0, 10);
+
+/** The numbers of the admin page. */
+export function usage(people: Person[], today = vietnamDay(), first = FIRST_DAY): Usage {
   const now = number(today);
   // a phone with a wrong clock may send days that are still to come, or that do not exist
   const used = people
-    .map((p) => p.days.map((d) => ({ d, n: number(d) })).filter(({ n }) => n <= now))
+    .map((p) => p.days.map((d) => ({ d, n: number(d) })).filter(({ n }) => n >= number(first) && n <= now))
     .filter((days) => days.length > 0);
   const active = (ok: (x: { d: string; n: number }) => boolean) => used.filter((days) => days.some(ok)).length;
   const monday = now - ((now + 3) % 7); // day 0, 1 January 1970, was a Thursday

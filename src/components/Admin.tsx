@@ -2,7 +2,6 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { activeVoice, chooseVoice, onWordingChange, voiceSets } from '../lib/audio';
 import type { Account, Backend } from '../lib/account';
 import type { Access, Person } from '../lib/people';
-import { dayKey } from '../lib/path';
 import { usage } from '../lib/usage';
 import type { Lesson } from '../content/types';
 import { ConfirmButton } from './ConfirmButton';
@@ -77,7 +76,7 @@ function Voices({ lessons, accountId, own }: { lessons: Lesson[]; accountId: str
 const date = (day?: string) => (day ? day.split('-').reverse().join('/') : 'chưa có');
 
 function Report({ people }: { people: Person[] }) {
-  const u = usage(people, dayKey());
+  const u = usage(people);
   const rows: [string, number][] = [['Hôm nay', u.today], ['Tuần này', u.week], ['Tháng này', u.month], ['Năm nay', u.year], ['Tất cả từ trước đến nay', u.total]];
   return (
     <section aria-label="Báo cáo">
@@ -96,7 +95,7 @@ function Report({ people }: { people: Person[] }) {
           ))}
         </tbody>
       </table>
-      <p className="small">Mỗi tài khoản chỉ tính một lần, kể cả tài khoản quản trị. Tuần tính từ thứ Hai. “Quay lại” chỉ tính tài khoản đã bắt đầu đủ số ngày đó. Số liệu bắt đầu từ phiên bản 0.2.0, không có các ngày trước đó.</p>
+      <p className="small">Mỗi tài khoản chỉ tính một lần, kể cả tài khoản quản trị và tài khoản đã khoá. Ngày tính theo giờ Việt Nam, tuần tính từ thứ Hai. “Quay lại” chỉ tính tài khoản đã bắt đầu đủ số ngày đó. Số liệu bắt đầu từ phiên bản 0.2.0, không có các ngày trước đó.</p>
     </section>
   );
 }

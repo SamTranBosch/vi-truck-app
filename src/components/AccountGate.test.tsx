@@ -254,7 +254,8 @@ describe('AccountGate', () => {
   it('an admin sees the accounts and can block one; another parent sees only their own code', async () => {
     const b = new Fake(AN);
     b.rights.an = { admin: true, blocked: false };
-    b.days.bi = ['2027-01-01'];
+    vi.setSystemTime(new Date('2027-02-10T05:00:00Z'));
+    b.days.bi = ['2027-01-20'];
     b.cloud.an = p({});
     await open(b);
     await tick(3000);
