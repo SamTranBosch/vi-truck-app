@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { DEVICE_VOICE, activeVoice, audioClipCount, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
+import { DEVICE_VOICE, activeVoice, audioClipCount, onWordingChange, previewVoice, voiceSets, type VoiceSet } from '../lib/audio';
 import type { Lesson, World } from '../content/types';
 import type { Account } from '../lib/account';
 import { restoreProgress } from '../lib/merge';
@@ -42,7 +42,12 @@ export function Settings({ progress, onChange, onReset, onClose, lessons = [], i
   useEffect(() => {
     // the list may still be loading when the parent opens this screen
     const t = window.setTimeout(() => setSets(voiceSets()), 400);
-    return () => window.clearTimeout(t);
+    // while another voice loads, none is in use: draw again when it is ready
+    const stop = onWordingChange(() => setSets([...voiceSets()]));
+    return () => {
+      window.clearTimeout(t);
+      stop();
+    };
   }, []);
   const inUse = activeVoice();
 
