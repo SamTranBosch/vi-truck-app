@@ -4,9 +4,9 @@
  *   npm run audio:retake -- --set nam-thuc-doan-dem --only "dê,vờ"      [--rounds 5]
  *   REPORT="$(cat issue.txt)" npm run audio:retake -- --report --summary out.md    (used by .github/workflows/sound-fix.yml)
  * Needs what "npm run audio:gen" needs for VieNeu, and npm run asr:fetch. Raise CLIP_VERSION after it, or phones keep the old
- * clips (--report does that by itself).
+ * clips (the workflow does that by itself).
  */
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { soundsLike } from '../src/lib/asr/same';
@@ -55,10 +55,6 @@ async function main() {
   const lines = [`Voice: ${def.id}`, `Made again and heard correctly (${better.length}): ${better.join(', ') || '-'}`, `No take was heard correctly, the old clip stays (${same.length}): ${same.join(', ') || '-'}`];
   console.log(lines.join('\n'));
   if (opt('summary')) writeFileSync(opt('summary'), `${lines.join('\n\n')}\n`);
-  if (fromReport && better.length) {
-    const path = join(process.cwd(), 'src', 'lib', 'clip-version.ts');
-    writeFileSync(path, readFileSync(path, 'utf8').replace(/(CLIP_VERSION = )(\d+)/, (_m, a: string, n: string) => a + (Number(n) + 1)));
-  }
 }
 
 main().catch((e: Error) => {

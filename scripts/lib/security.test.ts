@@ -6,9 +6,11 @@ const rules = (path: string, text: string) => checkFile(path, text).map((f) => f
 describe('security checks', () => {
   it('app code: unknown hosts, trackers and unsafe HTML', () => {
     expect(rules('src/a.ts', "fetch('https://evil.example/x')")).toEqual(['outside-host']);
-    expect(rules('src/lib/report.ts', "const u = 'https://github.com/a/b/issues/new'")).toEqual([]);
+    expect(rules('src/lib/report.ts', "const u = 'https://github.com/SamTranBosch/vi-truck-app/issues/new'")).toEqual([]);
     expect(rules('src/a.ts', "const u = 'https://github.com/a/b/issues/new'")).toEqual(['outside-host']);
-    expect(rules('src/lib/report.ts', "fetch('https://github.com/a')")).toEqual(['outside-host']);
+    expect(rules('src/lib/report.ts', "const u = 'https://github.com/a/b'")).toEqual(['outside-host']);
+    expect(rules('src/a.tsx', '<a className="btn" href={reportUrl(r)}>')).toEqual([]);
+    expect(rules('src/a.ts', 'void fetch(reportUrl(r))')).toEqual(['outside-host']);
     expect(rules('src/a.ts', 'navigator.sendBeacon(u, d)')).toEqual(['outside-host']);
     expect(rules('src/a.ts', "import { getAnalytics } from 'firebase/analytics';")).toEqual(['tracker']);
     expect(rules('package.json', '"@sentry/react": "^9.0.0"')).toEqual(['tracker']);

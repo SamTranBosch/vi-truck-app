@@ -8,26 +8,24 @@ on:
     types: [opened, labeled]
 
 permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+  contents: read
 
 concurrency:
   group: sound-fix-${{ github.event.issue.number }}
 
 jobs:
-  fix:
+  # Runs the voice model and its packages, so it gets no write access at all. It only hands over mp3 files.
+  make:
     if: >-
       startsWith(github.event.issue.title, '[Âm thanh]') &&
       ((github.event.action == 'opened' && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.issue.author_association)) ||
        (github.event.action == 'labeled' && github.event.label.name == 'sound-fix'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    env:
-      GH_TOKEN: ${{ github.token }}
-      ISSUE: ${{ github.event.issue.number }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -46,15 +44,50 @@ jobs:
         env:
           # text typed by a person: only known voices and words are taken from it (src/lib/report.ts)
           REPORT: ${{ github.event.issue.body }}
-        run: npm run audio:retake -- --report --summary "$RUNNER_TEMP/summary.md"
+        run: |
+          mkdir out
+          npm run audio:retake -- --report --summary out/summary.md
+          git diff --name-only -z -- public/audio | xargs -0 -r cp --parents -t out
       - name: Test (checks do not start by themselves on a pull request made by a workflow)
         run: npm run typecheck && npm test && npm run security
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clips
+          path: out
+
+  # May write, so it installs and runs nothing from outside.
+  publish:
+    needs: make
+    if: ${{ !cancelled() && needs.make.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.make.result == 'success'
+        with:
+          name: clips
+          path: ${{ runner.temp }}/clips
       - name: Open a pull request
+        if: needs.make.result == 'success'
         run: |
-          if git diff --quiet -- public/audio; then
-            gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/summary.md"
+          OUT="$RUNNER_TEMP/clips"
+          # replace clips that exist already, nothing else
+          git ls-files -z 'public/audio/*.mp3' | while IFS= read -r -d '' f; do
+            if [ -f "$OUT/$f" ] && [ ! -L "$OUT/$f" ]; then cp "$OUT/$f" "$f"; fi
+          done
+          if git diff --quiet; then
+            gh issue comment "$ISSUE" --body-file "$OUT/summary.md"
             exit 0
           fi
+          V=$(grep -oP 'CLIP_VERSION = \K[0-9]+' src/lib/clip-version.ts)
+          sed -i "s/CLIP_VERSION = $V/CLIP_VERSION = $((V + 1))/" src/lib/clip-version.ts
           BRANCH="sound-fix/issue-$ISSUE-$GITHUB_RUN_ID"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -62,12 +95,12 @@ jobs:
           git add public/audio src/lib/clip-version.ts
           git commit -m "Make reported teacher clips again (issue $ISSUE)"
           git push origin "$BRANCH"
-          { cat "$RUNNER_TEMP/summary.md"; echo; echo "Listen to the changed clips, then merge. Refs #$ISSUE"; } > "$RUNNER_TEMP/pr.md"
+          { cat "$OUT/summary.md"; echo; echo "Listen to the changed clips, then merge. CLIP_VERSION must be higher than on main when merging. Refs #$ISSUE"; } > "$RUNNER_TEMP/pr.md"
           if ! gh pr create --head "$BRANCH" --title "Make reported teacher clips again (issue $ISSUE)" --body-file "$RUNNER_TEMP/pr.md"; then
             # Settings -> Actions -> General -> "Allow GitHub Actions to create and approve pull requests" is off
-            { cat "$RUNNER_TEMP/summary.md"; echo; echo "Open the pull request here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1"; } > "$RUNNER_TEMP/note.md"
+            { cat "$OUT/summary.md"; echo; echo "Open the pull request here: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BRANCH?expand=1"; } > "$RUNNER_TEMP/note.md"
             gh issue comment "$ISSUE" --body-file "$RUNNER_TEMP/note.md"
           fi
       - name: Say when it did not work
-        if: failure()
+        if: needs.make.result != 'success' || failure()
         run: gh issue comment "$ISSUE" --body "The clips could not be made again. See the log of the run $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
