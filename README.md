@@ -20,7 +20,7 @@ npm run preview    # serve dist/ on :4173 (service worker only works on the buil
    Safari tabs and the installed app have separate storage, and installed apps are not wiped after 7 days of non-use.
 3. Open it once online; after that it works offline (all assets and audio are precached).
 
-Progress is stored on the device and, with Google accounts turned on, synced per account (see below). Parent area: **hold the ⚙️ button 2 seconds** → sound on/off, save/restore progress
+Progress is stored on the device and, with Google accounts turned on, synced per account (see below). Parent area: **hold the ⚙️ button 2 seconds, or tap it 3 times quickly** (Chrome on iPhone can break off a long press) → sound on/off, save/restore progress
 as a file (move a child to a new device), reset.
 
 ## Google accounts (optional)
@@ -28,7 +28,8 @@ Sign-in is required when `.env.production` has the four Firebase values (public 
 Every account has the same lessons and its own progress. The app plays from the copy on the device (`xe-hoc-chu:progress:<uid>`),
 so it works offline, and merges it with the Firestore document `progress/<uid>` (`src/lib/sync.ts`, `src/lib/merge.ts`): finished
 lessons from all devices are kept, the newest settings win, and a "start over" applies everywhere. Only progress is stored there, no
-name or email. Sign-out is in the parent area. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
+name or email. Lessons finished on the device before anybody signed in belong to no account; a parent can move them into one in the parent
+area. Sign-out is there too. `npm run dev` has no accounts unless `VITE_FIREBASE_*` is in `.env.local`.
 
 **Learning path.** The 96 lessons are shared, but every account has its own way through them (`src/lib/path.ts`): a starting truck picked
 at the first sign-in, lessons the parent took out, and "Bài hôm nay", a daily list of up to two finished lessons with 3+ mistakes since
@@ -45,6 +46,12 @@ Only the chosen set is downloaded and cached for offline use, so after a deploy 
 The default set is `nam-thuc-doan-dem` (Thục Đoan with padding). Kim Thanh and Thùy Dung are extra Southern women to compare;
 a set only shows up in the app once its clips exist.
 
+**Sound check.** Parent area -> "Kiểm tra phát âm": play a word, record it, and see what a speech recogniser
+([tinyasr](https://github.com/dkaraush/tinyasr)) hears in the clip or the recording. It runs on the phone; no sound is saved or sent. Its
+files (40 MB) come from our own site: `npm run asr:fetch` puts them in `public/asr/` (not in git), and the Pages and Docker builds do so too.
+On a computer: `npm run audio:check -- --set nam-thuc-doan-dem --only "ca,cà"` or `--set all --lesson bai-1`. It is often wrong about
+single letters and vần, so use it to decide what to listen to.
+
 **Northern wording.** With the Northern voice, lessons and phrases use Northern words ("mẹ", "bố", "nhé") on screen and aloud
 (`src/content/northern.ts`). This switches on by itself once that set has a clip for every Northern text.
 
@@ -52,7 +59,8 @@ a set only shows up in the app once its clips exist.
 
 **Wording.** The teacher talks like a Southern woman: "con", "cô", "nghen", "nè" (`src/content/phrases.ts`). A clip is keyed by its
 text, so after changing a line the new line is read by the phone's voice until you run Actions -> Teacher voice -> mode `sets`, voice
-`all` (it makes only the missing clips). To fix one word the model says badly, add it to `scripts/pronunciation.json`
+`all` (it makes only the missing clips). The model's text converter does not know bare vần and letters ("ôp" became "ô pê", "â" "a circumflex", "o" "ô"): `modelText` in
+`scripts/lib/pronounce.ts` and the exact sounds in `scripts/phonemes.json` correct that. To fix another word the model says badly, add it to `scripts/pronunciation.json`
 (`"text in the app": "text for the model"`), then regenerate it with `npm run audio:gen -- --provider vieneu --sets all --only "text" --force`.
 Southern speakers say hỏi and ngã with the same tone, so for the tone lessons the Northern set (`bac-mai-anh-dem`) is the one that
 keeps the two apart.

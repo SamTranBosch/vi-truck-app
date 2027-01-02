@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { needsVietnameseContext, spokenText } from './pronounce';
+import { modelText, needsVietnameseContext, spokenText } from './pronounce';
 
 describe('spokenText', () => {
   it('returns the text itself when there is no override', () => {
@@ -29,5 +29,25 @@ describe('needsVietnameseContext', () => {
 
   it('is false when the text already shows it is Vietnamese or is not a short single word', () => {
     for (const t of ['cá', 'ô', 'ơ', 'cờ', 'sáu', 'ca', 'xe', 'Con đọc to nghen!', 'Tìm chữ a, chữ cờ.']) expect(needsVietnameseContext(t), t).toBe(false);
+  });
+});
+
+describe('modelText', () => {
+  it('gives a vần that ends in p, t, c or ch the sắc tone it is read with in class', () => {
+    const cases = { ât: 'ất', âc: 'ấc', ap: 'áp', ach: 'ách', iêp: 'iếp', ươt: 'ướt', uôc: 'uốc', yêt: 'yết', vât: 'vất', thươc: 'thước', hop: 'hóp' };
+    for (const [from, to] of Object.entries(cases)) expect(modelText(from), from).toBe(to);
+  });
+
+  it('does so inside a sentence too and keeps the rest', () => {
+    expect(modelText('Tìm chữ âm, chữ âp.')).toBe('Tìm chữ âm, chữ ấp.');
+  });
+
+  it('writes the letter o so that the model does not turn it into ô', () => {
+    expect(modelText('o')).toBe('oo');
+    expect(modelText('Tìm chữ o, chữ ô.')).toBe('Tìm chữ oo, chữ ô.');
+  });
+
+  it('leaves real words alone', () => {
+    for (const t of ['ca', 'cá', 'mắt', 'sách', 'con', 'Học xong rồi!', 'nhà', 'anh', 'bò']) expect(modelText(t), t).toBe(t);
   });
 });

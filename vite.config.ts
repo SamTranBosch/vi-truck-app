@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { clipCacheName } from './src/lib/clip-version';
 
 // base './' lets the built files be hosted at any path (Cloudflare Pages, GitHub Pages, a folder).
 export default defineConfig({
@@ -37,7 +38,7 @@ export default defineConfig({
             urlPattern: ({ url }: { url: URL }) => /\/audio\/[^/]+\/[^/]+\.mp3$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'teacher-voice',
+              cacheName: clipCacheName(),
               rangeRequests: true,
               cacheableResponse: { statuses: [200] },
             },
@@ -46,6 +47,12 @@ export default defineConfig({
             urlPattern: ({ url }: { url: URL }) => /\/audio\/(voices|[^/]+\/manifest)\.json$/.test(url.pathname),
             handler: 'NetworkFirst',
             options: { cacheName: 'teacher-voice-lists', networkTimeoutSeconds: 3 },
+          },
+          {
+            // the speech model of the parent area (40 MB): kept after the first use, never downloaded before
+            urlPattern: ({ url }: { url: URL }) => /\/asr\/v\d+\/[^/]+$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: { cacheName: 'speech-check', cacheableResponse: { statuses: [200] }, expiration: { maxEntries: 3 } },
           },
         ],
         navigateFallback: 'index.html',

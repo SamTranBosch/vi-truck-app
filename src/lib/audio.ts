@@ -26,6 +26,7 @@ export function audioKey(text: string): string {
   return key.slice(0, MAX_KEY - tail.length) + tail;
 }
 
+import { CLIP_VERSION, clipCacheName } from './clip-version';
 import { getAudioContext } from './ctx';
 import { toNorthern } from '../content/northern';
 import { PHRASES } from '../content/phrases';
@@ -160,6 +161,10 @@ export class BrowserAudio implements AudioBackend {
     return this.clips.size;
   }
 
+  clipUrl(text: string): string | null {
+    return this.hasClip(text) ? `${this.baseUrl}audio/${this.active}/${audioKey(text)}.mp3` : null;
+  }
+
   hasClip(text: string): boolean {
     return this.clips.has(audioKey(text));
   }
@@ -280,6 +285,10 @@ export function inWording(text: string): string {
   return isNorthernWording() ? toNorthern(text) : text;
 }
 
+/** The mp3 of a text in the voice in use; null when the phone's own voice says it. */
+export function clipUrl(text: string): string | null {
+  return backend instanceof BrowserAudio ? backend.clipUrl(text) : null;
+}
 export function voiceSets(): VoiceSet[] {
   return backend instanceof BrowserAudio ? backend.voiceSets() : [];
 }
@@ -301,8 +310,9 @@ export async function previewVoice(setId: string): Promise<void> {
 async function cacheVoiceForOffline(b: BrowserAudio): Promise<void> {
   const set = b.activeVoice();
   if (set === DEVICE_VOICE || typeof navigator === 'undefined' || !navigator.serviceWorker?.controller) return;
-  const flag = `xe-hoc-chu:cached:${set}:${b.clipCount()}`;
+  const flag = `xe-hoc-chu:cached:${CLIP_VERSION}:${set}:${b.clipCount()}`;
   try {
+    for (let v = 1; v < CLIP_VERSION; v++) await window.caches?.delete(clipCacheName(v)); // clips that were made again since
     if (window.localStorage.getItem(flag)) return;
     const done = await b.prefetch();
     if (done >= b.clipCount()) window.localStorage.setItem(flag, '1');

@@ -1,4 +1,4 @@
-import { Pic } from './components/Pic';
+import { Pic, picUrl } from './components/Pic';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { PHRASES } from './content/phrases';
 import { ALL_LESSONS, NORTHERN_LESSONS, NORTHERN_WORLDS, WORLDS, worldOpen } from './content/worlds';
@@ -12,9 +12,11 @@ import { Welcome } from './components/Welcome';
 import { chooseVoice, inWording, isNorthernWording, onWordingChange, setSoundEnabled, setSpeakingListener, sfx, speak, unlockAudio } from './lib/audio';
 import type { Account, Backend } from './lib/account';
 import { currentEnv, needsInstallHint } from './lib/install';
+import { claimProgress } from './lib/merge';
 import { setMissListener } from './lib/misses';
 import { duckMusic, setMusicEnabled, startMusic } from './lib/music';
 import {
+  clearDeviceProgress,
   doneCount,
   emptyProgress,
   loadProgress,
@@ -33,10 +35,15 @@ import { createSync, type Sync, type SyncStatus } from './lib/sync';
 import { currentWorld, dayKey, finishLesson, needsStart, setPath, visibleIds, withToday, worldDone } from './lib/path';
 
 const HOLD_MS = 1500;
+/** the other way into the parent area: this many taps within this time */
+const QUICK_TAPS = 3;
+const QUICK_TAPS_MS = 1500;
 /** a new device waits this long for the account's cloud copy before it asks anything */
 const FIRST_SYNC_WAIT_MS = 5000;
 /** signing out waits this long at most for the last upload; what is left stays on the device */
 const SIGN_OUT_WAIT_MS = 4000;
+
+const doneIds = (p: Progress) => Object.keys(p.completed);
 
 interface Props {
   /** signed-in account; without one the progress is the device's own, as before accounts */
@@ -66,6 +73,9 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
   const [openAll, setOpenAll] = useState(false);
   const [holding, setHolding] = useState(false);
   const holdTimer = useRef<number | null>(null);
+  const taps = useRef<number[]>([]);
+  /** lessons finished on this device before anybody signed in; they belong to no account until a parent says so */
+  const [unclaimed, setUnclaimed] = useState<Progress | null>(null);
   const unlocked = useRef(false);
   const latest = useRef<Progress | null>(null);
   const playingRef = useRef<string | null>(null);
@@ -87,6 +97,15 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
       setSpeakingListener(null);
       setMusicEnabled(false); // signed out: no music on the sign-in screen
     };
+  }, [uid]);
+
+  useEffect(() => {
+    if (!uid) return;
+    let alive = true;
+    void loadProgress().then((p) => {
+      if (alive && doneIds(p).length) setUnclaimed(p);
+    });
+    return () => { alive = false; };
   }, [uid]);
 
   const theme = progress?.theme ?? 'day';
@@ -127,6 +146,15 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     const t = window.setTimeout(() => setFirstSync(true), FIRST_SYNC_WAIT_MS);
     return () => window.clearTimeout(t);
   }, []);
+
+  const claim = async () => {
+    const cur = latest.current;
+    if (!unclaimed || !cur) return;
+    setUnclaimed(null);
+    update(claimProgress(cur, unclaimed));
+    // taken off the device only when it is safe in the account
+    if (await saveProgress(latest.current!, uid)) await clearDeviceProgress();
+  };
 
   const signOut = async () => {
     await Promise.race([sync.current?.flush(), new Promise((r) => window.setTimeout(r, SIGN_OUT_WAIT_MS))]);
@@ -212,13 +240,25 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
     window.setTimeout(() => setHint(''), 2200);
   };
 
+  const openParentArea = () => {
+    taps.current = [];
+    setHint('');
+    setParentOpen(true);
+  };
   const startHold = () => {
     setHolding(true);
     holdTimer.current = window.setTimeout(() => {
       holdTimer.current = null;
       setHolding(false);
-      setParentOpen(true);
+      openParentArea();
     }, HOLD_MS);
+  };
+  /** Some browsers (Chrome on iPhone) break off a long press with a menu of their own, so quick taps work as well. */
+  const countTap = () => {
+    endHold();
+    const now = Date.now();
+    taps.current = [...taps.current.filter((t) => now - t < QUICK_TAPS_MS), now];
+    if (taps.current.length >= QUICK_TAPS) openParentArea();
   };
   const endHold = () => {
     setHolding(false);
@@ -226,7 +266,7 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
       // let go too early: say how to open it (quietly, the child is not told)
       window.clearTimeout(holdTimer.current);
       holdTimer.current = null;
-      setHint('Dành cho phụ huynh: giữ nút ⚙️ khoảng 2 giây để mở.');
+      setHint('Dành cho phụ huynh: giữ nút ⚙️ khoảng 2 giây, hoặc chạm nhanh 3 lần.');
       window.setTimeout(() => setHint(''), 3500);
     }
   };
@@ -290,14 +330,15 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
             <button
               type="button"
               className={`btn btn-round btn-light gear${holding ? ' holding' : ''}`}
-              aria-label="Dành cho phụ huynh: giữ 2 giây để mở"
+              aria-label="Dành cho phụ huynh: giữ 2 giây hoặc chạm nhanh 3 lần để mở"
               onPointerDown={startHold}
-              onPointerUp={endHold}
+              onPointerUp={countTap}
               onPointerLeave={endHold}
               onPointerCancel={endHold}
               onContextMenu={(e) => e.preventDefault()}
             >
-              <Pic emoji="⚙️" className="pic-ui" />
+              {/* a background, not an <img>: a long press on an image opens the browser's picture menu */}
+              <span className="gear-icon" aria-hidden="true" style={{ backgroundImage: `url("${picUrl('⚙️')}")` }} />
             </button>
           </header>
           {worlds.length > 1 && (
@@ -402,6 +443,8 @@ export function App({ account, backend = null, onSignOut }: Props = {}) {
           account={account}
           synced={syncStatus === 'synced'}
           onSignOut={signOut}
+          unclaimed={unclaimed ? doneIds(unclaimed).length : 0}
+          onClaim={() => void claim()}
           onReset={() => {
             update({ ...emptyProgress(), resetAt: Date.now(), path: progress.path, welcomed: true, soundOn: progress.soundOn, musicOn: progress.musicOn, voice: progress.voice, theme: progress.theme });
             setJustWiped(null);

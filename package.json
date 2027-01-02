@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "audio:list": "tsx scripts/list-audio.ts",
     "audio:gen": "tsx scripts/gen-audio.ts",
+    "asr:fetch": "tsx scripts/fetch-asr.ts",
+    "audio:check": "tsx scripts/check-clips.ts",
     "security": "tsx scripts/security-check.ts"
   },
   "keywords": [],

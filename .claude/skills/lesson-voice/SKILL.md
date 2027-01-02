@@ -55,11 +55,15 @@ Keep all sets complete. A set with gaps switches to the phone's voice in the mid
 1. Find what is wrong: the word is read as English, cut off, rushed, or has the wrong tone.
 2. Read as English ("in", "hat"): add it to `ENGLISH_LOOKALIKES` in `scripts/lib/pronounce.ts` (with a test); it is then spoken inside
    a Vietnamese sentence and cut out.
+   Spelled out or given other sounds ("ôp" as "ô pê", "on" as "ơn"): add the exact sounds to `scripts/phonemes.json`. Bare vần
+   ending in p, t, c, ch are handled by `modelText`.
    Anything else: add `"text in the app": "text for the model"` to `overrides` in `scripts/pronunciation.json`. The app text stays the same.
 3. Remake it: `npm run audio:gen -- --provider vieneu --sets all --only "cờ" --force` (or the workflow's `only` + `force`).
    `--only` needs the exact full text ("0 clips" means no match) and splits on commas. For a text that
    contains a comma, delete its `<key>.mp3` in each set and generate without `--only` and `--force`.
-4. A real recording also works: save it as `<key>.mp3` (key from `npm run audio:list`) in the set's folder. `--force` would overwrite it.
+4. Raise `CLIP_VERSION` in `src/lib/clip-version.ts`, or phones keep the old clip. `npm run audio:check -- --set all --only "cờ"` shows what
+   a speech recogniser hears (run `npm run asr:fetch` once before); it helps with words, less with single letters.
+5. A real recording also works: save it as `<key>.mp3` (key from `npm run audio:list`) in the set's folder. `--force` would overwrite it.
 
 ## Add a voice set
 Add one entry to `scripts/voice-sets.json`; the settings screen picks it up once clips exist.

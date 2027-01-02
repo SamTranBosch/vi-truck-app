@@ -51,3 +51,20 @@ export function needsVietnameseContext(text: string): boolean {
   if (!/^[a-z]+$/.test(t)) return false;
   return /^[aeiouy]/.test(t) || ENGLISH_LOOKALIKES.has(t);
 }
+
+const SAC: Record<string, string> = { a: 'á', ă: 'ắ', â: 'ấ', e: 'é', ê: 'ế', i: 'í', o: 'ó', ô: 'ố', ơ: 'ớ', u: 'ú', ư: 'ứ', y: 'ý' };
+/** A syllable with no tone mark that ends in p, t, c or ch. No Vietnamese word looks like this; a vần in a lesson does. */
+const TONELESS_STOP = /(?<![\p{L}])([bcdđghklmnpqrstvx]*[aăâeêioôơuưy]*)([aăâeêioôơuưy])(ch|[ptc])(?![\p{L}])/giu;
+
+/**
+ * The text as the model should get it. Its text converter spells out what is not a Vietnamese word ("ôp" -> "ô pê",
+ * "ât" -> "a circumflex t") and turns the letter "o" into "ô".
+ *  - vần ending in p, t, c, ch get the sắc tone, which is how they are read in class ("ât" -> "ất");
+ *  - "o" is written "oo", which scripts/phonemes.json gives the right sound. Other exact sounds are in that file too.
+ */
+export function modelText(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(TONELESS_STOP, (_m, start: string, vowel: string, end: string) => start + SAC[vowel.toLowerCase()] + end)
+    .replace(/(?<![\p{L}])o(?![\p{L}])/giu, 'oo');
+}

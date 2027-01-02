@@ -15,6 +15,9 @@ Methods (single sounds and words are where small TTS models are weakest: they ru
   carrier  short texts are spoken inside a carrier phrase ("Đọc là: cờ.") so the voice keeps a stable rhythm and
            tone; the target word is then cut out by finding the pause before it. When no clean cut is found the
            clip falls back to the pad method (the log says so).
+
+Words the model's text converter reads wrongly get their exact sounds from scripts/phonemes.json. The model also now and
+then adds a sound after a short word ("ca" came out as "ca-phê"), so a short clip with more sounds than words is made again.
 """
 import argparse
 import json
@@ -35,7 +38,11 @@ args = ap.parse_args()
 
 jobs = json.load(open(args.jobs, encoding="utf8"))
 
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "phonemes.json"), encoding="utf8") as f:
+    PHONEMES = json.load(f)["phonemes"]
+
 from vieneu import Vieneu  # noqa: E402  (slow import, after argument parsing)
+import numpy as np  # noqa: E402
 import soundfile as sf  # noqa: E402
 
 tts = Vieneu()
@@ -49,6 +56,34 @@ CARRIER = "Đọc là: {}."
 # tried in turn for a clip flagged "context" when the first carrier gives no clean cut
 CARRIERS = [CARRIER, "Con đọc là: {}.", "Chữ này đọc là: {}."]
 TRIM = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05"
+
+
+# how often a short clip with an extra sound is made again
+MAX_TAKES = 6
+
+
+def say(text):
+    return tts.infer(text, voice=args.voice, phoneme_dict=PHONEMES)
+
+
+def count_sounds(path):
+    """Stretches of sound (0.12 s or more) with at least 0.2 s of quiet between them. One syllable is one sound."""
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "s16le", "-ar", "8000", "-ac", "1", "-"], capture_output=True).stdout
+    x = np.abs(np.frombuffer(raw, dtype=np.int16).astype(np.int32))
+    step = 160  # 20 ms
+    loud = [x[i:i + step].max() for i in range(0, len(x) - step, step)]
+    if not loud:
+        return 0
+    on = [v > max(loud) * 0.06 for v in loud]
+    count, start, last = 0, None, 0
+    for i, o in enumerate(on + [False] * 10):
+        if o:
+            start = i if start is None else start
+            last = i
+        elif start is not None and i - last >= 10:
+            count += last + 1 - start >= 6
+            start = None
+    return count
 
 
 def clamp(t):
@@ -100,51 +135,55 @@ def voiced_segments(wav):
     return segs
 
 
+def make(text, out, context):
+    """Makes one clip; returns (how it was made, True when a context clip had to be spoken bare)."""
+    short = is_short(text)
+    tempo = short_tempo if short else args.tempo
+    with tempfile.TemporaryDirectory() as tmp:
+        wav = os.path.join(tmp, "clip.wav")
+        if (args.method == "carrier" or context) and short:
+            for carrier in CARRIERS if context else CARRIERS[:1]:
+                sf.write(wav, say(carrier.format(text)), tts.sample_rate)
+                segs = voiced_segments(wav)
+                last = segs[-1] if segs else None
+                if last and len(segs) >= 2 and 0.12 <= last[1] - last[0] <= 1.6:
+                    encode(wav, out, tempo, pad=True, start=max(0.0, last[0] - 0.04), end=last[1] + 0.10)
+                    return args.method if args.method == "carrier" else "context", False
+            sf.write(wav, say(text if re.search(r"[.!?]$", text) else text + "."), tts.sample_rate)
+            encode(wav, out, tempo, pad=True)
+            return "carrier->pad", context
+        spoken = text
+        if args.method in ("pad", "carrier") and short and not re.search(r"[.!?]$", text):
+            spoken = text + "."
+        sf.write(wav, say(spoken), tts.sample_rate)
+        encode(wav, out, tempo, pad=(args.method in ("pad", "carrier") and short))
+        return args.method, False
+
+
 failed = 0
 fallbacks = 0
 unsafe = []  # context clips that fell back to the bare text: the model may have read them in English
+extra = []  # short clips that still have more sounds than words after MAX_TAKES
 short_tempo = args.short_tempo if args.short_tempo is not None else args.tempo
 for i, job in enumerate(jobs, 1):
-    # "say" (optional) is the corrected spelling from scripts/pronunciation.json; the clip file name comes from "out"
+    # "say" (optional) is the text corrected for the model (scripts/lib/pronounce.ts); the clip file name comes from "out"
     text, out = job.get("say") or job["text"], job["out"]
-    short = is_short(text)
-    tempo = short_tempo if short else args.tempo
-    how = args.method
     try:
         started = time.time()
         os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
-        with tempfile.TemporaryDirectory() as tmp:
-            wav = os.path.join(tmp, "clip.wav")
-            if (args.method == "carrier" or job.get("context")) and short:
-                last = None
-                for carrier in (CARRIERS if job.get("context") else CARRIERS[:1]):
-                    audio = tts.infer(carrier.format(text), voice=args.voice)
-                    sf.write(wav, audio, tts.sample_rate)
-                    segs = voiced_segments(wav)
-                    last = segs[-1] if segs else None
-                    if last and len(segs) >= 2 and 0.12 <= last[1] - last[0] <= 1.6:
-                        break
-                    last = None
-                if last:
-                    encode(wav, out, tempo, pad=True, start=max(0.0, last[0] - 0.04), end=last[1] + 0.10)
-                else:
-                    if job.get("context"):
-                        unsafe.append(text)
-                    fallbacks += 1
-                    how = "carrier->pad"
-                    audio = tts.infer(text if re.search(r"[.!?]$", text) else text + ".", voice=args.voice)
-                    sf.write(wav, audio, tts.sample_rate)
-                    encode(wav, out, tempo, pad=True)
-            else:
-                spoken = text
-                if args.method in ("pad", "carrier") and short and not re.search(r"[.!?]$", text):
-                    spoken = text + "."
-                audio = tts.infer(spoken, voice=args.voice)
-                sf.write(wav, audio, tts.sample_rate)
-                encode(wav, out, tempo, pad=(args.method in ("pad", "carrier") and short))
+        for take in range(1, MAX_TAKES + 1):
+            how, bare = make(text, out, bool(job.get("context")))
+            if not is_short(text) or 1 <= count_sounds(out) <= len(text.split()):
+                break
+        else:
+            extra.append(text)
+        if how == "carrier->pad":
+            fallbacks += 1
+        if bare:
+            unsafe.append(text)
         if os.path.getsize(out) < 800:
             raise RuntimeError("clip is empty")
-        print(f"[{i}/{len(jobs)}] {args.voice} ({how}): {text} -> {ffprobe_duration(out):.2f}s, took {time.time() - started:.1f}s", flush=True)
+        print(f"[{i}/{len(jobs)}] {args.voice} ({how}, take {take}): {text} -> {ffprobe_duration(out):.2f}s, took {time.time() - started:.1f}s", flush=True)
     except Exception as e:  # keep going: one bad clip must not lose the rest
         failed += 1
         print(f"[{i}/{len(jobs)}] FAILED \"{text}\": {e}", file=sys.stderr, flush=True)
@@ -152,4 +191,6 @@ for i, job in enumerate(jobs, 1):
 print(f"done, {failed} failed, {fallbacks} carrier clips fell back to pad", flush=True)
 if unsafe:
     print(f"LISTEN to these {len(unsafe)} clips: no clean cut, so they were spoken bare and may sound English: {unsafe}", flush=True)
+if extra:
+    print(f"LISTEN to these {len(extra)} clips: they still have an extra sound: {extra}", flush=True)
 sys.exit(2 if failed else 0)

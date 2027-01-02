@@ -1,6 +1,6 @@
 # Vietnamese Truck Mask App – Backlog
 
-Last updated: 2026-11-18
+Last updated: 2027-01-02
 
 A web app that teaches Vietnamese to a 5-year-old. Each truck picture is covered by mask tiles. Each tile is one lesson, and finishing the lesson reveals a part of the truck. The voice is a Southern female teacher.
 
@@ -50,7 +50,7 @@ A web app that teaches Vietnamese to a 5-year-old. Each truck picture is covered
 
 ### Learning features
 - [ ] Review mode: finished tiles come back as short spaced-repetition games in a "garage"
-- [ ] Speaking practice with microphone and speech recognition
+- [ ] Speaking practice for the child (the parent area has the recording and recognition since 2027-01-02: `SpeechCheck.tsx`)
 - [ ] Smarter tracing: check stroke order and direction, not only shape
 - [ ] Pre-reading stage before letters (listening, rhymes, simple words), slower pacing than school Grade 1
 - [ ] More truck worlds: dump truck, crane, cement mixer, tow truck… each tied to vocabulary (e.g. "bánh xe" for wheel)
@@ -136,3 +136,15 @@ The book has 93 lessons plus two big reviews = 95 tiles after Mở đầu; with 
 | 6 | crane truck | 79-93 + Ôn tập cuối học kì I (pp. 166-169) | done (docs/WORLD6_CONTENT.md) |
 Each world needs: page reading (pages x2 per lesson), a data file `worldN.ts`, tests like world2.test.ts, a drawing in TruckArts.tsx
 and (optional) a Canva picture. Final consonants are handled since World 3: vần targets, `isDecodable` needs the whole vần taught.
+
+## Feedback round 4 (2027-01-02)
+Done: every account opens its own lessons at once (old device progress can be moved in the parent area); the gear also opens with three
+quick taps, since Chrome on iPhone broke off the long press; "Kiểm tra phát âm" (play, record, speech to text on the phone with tinyasr);
+1,076 misread clips made again ("ca" with an extra sound, "o" as "ô", bare vần spelled out or in English).
+Open, needs a person:
+- [ ] Listen to o, on, ât, âc, ôp, iêt and "âp" in `nam-thuc-doan` (may still have an extra sound).
+- [ ] iPhone, in Chrome, Safari and the installed app: gear, microphone, sound after a recording.
+- [ ] The 40 MB speech model on an older iPhone: loading time and memory.
+Ideas:
+- [ ] The recogniser is weak on single letters and vần, so do not grade the child with it; whole words and sentences first.
+- [ ] Remove the clips no lesson uses (50-155 per voice).

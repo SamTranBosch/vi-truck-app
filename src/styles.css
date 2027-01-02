@@ -105,6 +105,7 @@ body {
   overscroll-behavior: none;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
   touch-action: manipulation;
 }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -376,7 +377,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 
 /* ---- bundled pictures (Pic) ---- */
 .pic { display: inline-flex; align-items: center; justify-content: center; gap: 2%; line-height: 1; }
-.pic img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 4px 0 rgba(31, 43, 71, 0.16)); }
+.pic img { pointer-events: none; width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; filter: drop-shadow(0 4px 0 rgba(31, 43, 71, 0.16)); }
 .pic-text { font-size: 3rem; }
 .pic-xl { width: min(46vw, 190px); height: min(46vw, 190px); animation: emoji-bob 2.8s ease-in-out infinite; transform-origin: 50% 90%; }
 .pic-lg { width: 84px; height: 84px; }
@@ -465,8 +466,9 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .world-chip.locked { opacity: 0.55; }
 .world-chip .pic-ui { width: 28px; height: 28px; }
 
-/* parent button: long-press ring, no text selection or iOS callout */
-.gear { position: relative; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+/* parent button: long-press ring */
+.gear-icon { width: 1.4em; height: 1.4em; background: center / contain no-repeat; pointer-events: none; }
+.gear { position: relative; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
 .gear.holding::after {
   content: ''; position: absolute; inset: -5px; border-radius: 50%;
   border: 4px solid #2f7dd1; clip-path: inset(0 100% 0 0);
@@ -481,6 +483,10 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .voices { margin: 12px 0; }
 .voice-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; }
 .voice-row.chosen { font-weight: 700; }
+.speech { margin: 12px 0; }
+.speech summary { font-family: var(--font-display); font-weight: 700; font-size: 1.05rem; padding: 8px 0; cursor: pointer; }
+.speech-pick { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.speech-result { min-height: 1.5em; margin: 4px 0; font-weight: 700; }
 .voice-note { font-weight: 400; opacity: 0.75; }
 .voice-test { font-size: 0.85rem; padding: 8px 12px; white-space: nowrap; }
 
@@ -490,6 +496,7 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .signin-note { margin: 0; max-width: 340px; text-align: center; font-weight: 700; }
 .welcome .modal-card p { margin: 0 0 8px; }
 .account { margin-bottom: 16px; }
+.claim { margin-top: 10px; background: var(--highlight); border: 2px solid var(--sun); border-radius: 12px; padding: 4px 12px 10px; }
 
 /* learning path of an account */
 .start-picker { display: grid; gap: 8px; }
@@ -505,7 +512,8 @@ button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 4px
 .today-item.done { background: var(--done); }
 .map.has-today { --scene-w: min(100%, calc((100dvh - 326px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 0.75)); }
 .path { margin-bottom: 12px; }
-.path-start select { font: inherit; padding: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--surface); margin-left: 8px; }
+.path-start select, .speech-pick select { font: inherit; padding: 8px; border: 3px solid var(--line); border-radius: 12px; background: var(--surface); margin-left: 8px; }
+.speech-pick select { flex: 1; min-width: 0; min-height: 44px; margin-left: 0; }
 .path summary { padding: 10px 0; font-weight: 700; cursor: pointer; }
 /* small phones: the list of the day needs the room */
 .map.has-today .map-bar { min-width: min(100%, 330px); }

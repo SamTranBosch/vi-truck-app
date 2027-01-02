@@ -6,6 +6,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+# the speech model for "Kiểm tra phát âm" (40 MB); the app works without it
+RUN npm run asr:fetch || echo "speech model not downloaded"
 # runs the typecheck + production build (also generates the service worker)
 RUN npm run build
 
